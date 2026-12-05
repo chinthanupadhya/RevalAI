@@ -1,0 +1,1 @@
+{"content": "BLOCK | label=1a | diagram=yes | cont=no | Association class is an association that is also a class  \nBLOCK | label=1a | diagram=yes | cont=yes | foreign works for is an association class between employee & company", "usage": {"prompt_tokens": 25807, "completion_tokens": 48, "cached_tokens": 0}}

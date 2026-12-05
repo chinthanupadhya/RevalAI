@@ -1,0 +1,1 @@
+{"content": "BLOCK | label=2a | diagram=yes | cont=no | Bank, Customer, bankname:string, cname:string, baddr:string, cd:int  \nBLOCK | label=2b | diagram=no | cont=no | Guard condition is a boolean expression, checked only once during action", "usage": {"prompt_tokens": 25807, "completion_tokens": 56, "cached_tokens": 0}}

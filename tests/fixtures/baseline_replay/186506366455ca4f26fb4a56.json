@@ -1,0 +1,1 @@
+{"content": "BLOCK | label=2d | diagram=yes | cont=no | signal event, transmission, device, reply, UML model, <<signal>>, tap detected  \nBLOCK | label=2d | diagram=no | cont=yes | change event, continuously checked, transition triggered, when (condition in bracket)", "usage": {"prompt_tokens": 25807, "completion_tokens": 59, "cached_tokens": 0}}

@@ -1,0 +1,1 @@
+{"content": "BLOCK | label=4a | diagram=yes | cont=no | Telephone Line, Idle, dialtone, dialnumber, Connecting, Connected  \nBLOCK | label=4b | diagram=no | cont=no | Above is state diagram for Telephone Line, UML Notations, rounded rectangle", "usage": {"prompt_tokens": 25807, "completion_tokens": 55, "cached_tokens": 0}}

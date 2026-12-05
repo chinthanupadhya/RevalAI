@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RevalAI — Automated Answer Script Re-Evaluation System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            stone: {
+              50: '#FBF9F6',
+              100: '#F4F1EA',
+              150: '#ECE7DD',
+              200: '#E4DEC7',
+              250: '#D8D0BF',
+              300: '#C7BDAA',
+              700: '#4A453E',
+              800: '#2F2B26',
+              900: '#1C1917'
+            },
+            brand: {
+              50: '#EEF2FF',
+              100: '#E0E7FF',
+              200: '#C7D2FE',
+              600: '#4F46E5',
+              700: '#4338CA',
+              800: '#3730A3'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #EDE8E0;
+      --bg-surface: #F8F6F1;
+      --bg-well: #E6E1D6;
+      --border-subtle: #D8D1C2;
+      --border-hover: #C5BDAC;
+      --text-primary: #1C1917;
+      --text-secondary: #57534E;
+      --text-muted: #78716C;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #EDE8E0;
+      color: #1C1917;
+      background-image: radial-gradient(#D5CEBF 0.85px, transparent 0.85px);
+      background-size: 24px 24px;
+    }
+
+    code, pre, .font-mono {
+      font-family: 'Fira Code', monospace;
+    }
+
+    /* Restrained warm scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #E6E1D6; }
+    ::-webkit-scrollbar-thumb { background: #C7BDAA; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #A89F8D; }
+
+    /* Tactile warm surface cards */
+    .surface-card {
+      background: #F8F6F1;
+      border: 1px solid #D8D1C2;
+      box-shadow: 
+        0 1px 3px 0 rgba(44, 40, 35, 0.04),
+        0 4px 12px -2px rgba(44, 40, 35, 0.03);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .surface-card-interactive:hover {
+      border-color: #C5BDAC;
+      box-shadow: 
+        0 4px 16px -3px rgba(44, 40, 35, 0.07),
+        0 2px 6px -1px rgba(44, 40, 35, 0.04);
+    }
+
+    /* Recessed warm wells for inputs and code blocks */
+    .inset-well {
+      background: #EAE5DB;
+      border: 1px solid #D5CEBF;
+      box-shadow: inset 0 1px 2px rgba(44, 40, 35, 0.03);
+    }
+
+    /* Primary Button */
+    .btn-primary {
+      background: linear-gradient(180deg, #4F46E5 0%, #4338CA 100%);
+      box-shadow: 
+        0 1px 2px rgba(67, 56, 202, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(180deg, #4338CA 0%, #3730A3 100%);
+      box-shadow: 
+        0 4px 10px rgba(79, 70, 229, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    /* Emerald Action Button */
+    .btn-emerald {
+      background: linear-gradient(180deg, #15803D 0%, #166534 100%);
+      box-shadow: 
+        0 1px 2px rgba(21, 128, 61, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+    .btn-emerald:hover {
+      background: linear-gradient(180deg, #166534 0%, #14532D 100%);
+    }
+
+    /* Print styles for audit certificate export */
+    @media print {
+      body { background: white !important; background-image: none !important; color: black !important; }
+      header, #uploadSection, #progressSection, #filterBar, .no-print { display: none !important; }
+      #resultsSection { display: block !important; }
+      .surface-card { background: white !important; border: 1px solid #ccc !important; color: black !important; box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen selection:bg-indigo-100 selection:text-indigo-900 flex flex-col justify-between antialiased">
+
+  <!-- ========================================================================= -->
+  <!-- Top Navigation Header                                                     -->
+  <!-- ========================================================================= -->
+  <header class="border-b border-[#D8D1C2] bg-[#F8F6F1]/92 backdrop-blur-xl sticky top-0 z-40 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      
+      <!-- Brand Identity -->
+      <div class="flex items-center space-x-3.5">
+        <div class="relative group cursor-pointer" onclick="resetToUpload()" title="Return to Upload Workspace">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-indigo-900 flex items-center justify-center shadow-[0_2px_8px_rgba(79,70,229,0.28),inset_0_1px_0_rgba(255,255,255,0.25)] transition-all duration-200 group-hover:scale-105 group-hover:shadow-[0_4px_12px_rgba(79,70,229,0.35)]">
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Evaluation Document Glyph -->
+              <path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H13l6 6v11.5a2.5 2.5 0 0 1-2.5 2.5H6.5A2.5 2.5 0 0 1 4 19.5V4.5z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="opacity-50"/>
+              <!-- Fold -->
+              <path d="M13 2v6h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="opacity-50"/>
+              <!-- Precision Audit Check -->
+              <path d="M8 13.5l2.5 2.5L16 10" stroke="#FDE047" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- 4-point AI Star -->
+              <path d="M18.5 2.5l.4 1.1 1.1.4-1.1.4-.4 1.1-.4-1.1-1.1-.4 1.1-.4.4-1.1z" fill="#FFFFFF"/>
+            </svg>
+          </div>
+          <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 border-2 border-[#F8F6F1] rounded-full shadow-xs"></span>
+        </div>
+
+        <div>
+          <div class="flex items-center gap-2.5">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-[#1C1917] flex items-center gap-1">
+              <span>Reval<span class="text-indigo-600 font-extrabold">AI</span></span>
+            </h1>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#EAE5DB] text-[#44403C] border border-[#D5CEBF] font-semibold tracking-tight">
+              CIE Audit
+            </span>
+          </div>
+          <p class="text-xs text-[#78716C] hidden sm:block font-medium">
+            Automated Answer Script Re-Evaluation & Discrepancy Auditing System
+          </p>
+        </div>
+      </div>
+
+      <!-- Engine Telemetry & Controls -->
+      <div class="flex items-center space-x-2.5">
+        <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#EAE5DB] border border-[#D5CEBF] text-xs text-[#57534E]">
+          <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+          <span class="font-medium text-[#44403C]">VLM Scribe & Benchmark Rubrics</span>
+        </div>
+
+        <button onclick="resetToUpload()" id="navNewSubBtn" class="hidden px-3.5 py-1.5 rounded-lg bg-[#EAE5DB] hover:bg-[#E3DDD1] text-[#292524] border border-[#D5CEBF] text-xs font-semibold transition flex items-center gap-1.5 shadow-xs active:scale-95 cursor-pointer">
+          <svg class="w-3.5 h-3.5 text-[#57534E]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          <span>New Submission</span>
+        </button>
+
+        <a href="/docs" target="_blank" class="px-3.5 py-1.5 rounded-lg bg-[#EAE5DB] hover:bg-[#E3DDD1] border border-[#D5CEBF] text-[#292524] hover:text-indigo-700 text-xs font-semibold transition flex items-center gap-1.5 shadow-xs active:scale-95">
+          <span>API Docs</span>
+          <svg class="w-3.5 h-3.5 text-[#78716C]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+        </a>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ========================================================================= -->
+  <!-- Main Workspace Container                                                  -->
+  <!-- ========================================================================= -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full">
+
+    <!-- ======================================================================= -->
+    <!-- 1. Submission & Script Upload Section                                   -->
+    <!-- ======================================================================= -->
+    <section id="uploadSection" class="surface-card rounded-2xl p-6 sm:p-8 mb-8">
+      
+      <!-- Section Header -->
+      <div class="flex flex-wrap items-start justify-between gap-4 mb-7 pb-5 border-b border-[#D8D1C2]">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#EAE5DB] text-indigo-700 text-xs font-bold border border-[#D5CEBF]">1</span>
+            <h2 class="text-lg sm:text-xl font-bold text-[#1C1917] tracking-tight">
+              Upload Student Answer Script
+            </h2>
+          </div>
+          <p class="text-xs sm:text-sm text-[#78716C] mt-1 sm:ml-8">
+            Select candidate metadata from the examination roster or auto-detect from script headers.
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="px-3 py-1 rounded-full bg-[#EAE5DB] border border-[#D5CEBF] text-[11px] font-mono text-[#44403C] font-semibold">
+            Any-Order Answer Mapping
+          </span>
+        </div>
+      </div>
+
+      <!-- Candidate Metadata Form Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-7">
+        
+        <!-- CIE Cover Sheet Picker -->
+        <div>
+          <label class="block text-xs font-semibold text-[#44403C] uppercase tracking-wider mb-2 flex items-center justify-between">
+            <span>CIE Cover Sheet Binding</span>
+            <span class="text-[11px] text-[#78716C] font-mono font-normal">Auto Ground Truth</span>
+          </label>
+          <div class="relative">
+            <select id="studentRoster" class="w-full bg-[#FCFAF7] hover:bg-white border border-[#D5CEBF] rounded-xl px-3.5 py-2.5 text-sm text-[#1C1917] font-medium focus:bg-white focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/20 transition appearance-none cursor-pointer shadow-xs">
+              <option value="auto" selected>Auto-Detect USN & Marks from CIE Cover Sheet</option>
+              <option value="1BF24CS196">1BF24CS196 (Navya Pandey - Teacher 47.0 M)</option>
+              <option value="1BF24CS189">1BF24CS189 (Nalluri Dhanyasri - Teacher 29.0 M)</option>
+              <option value="1BF24CS187">1BF24CS187 (N. Sreekar Reddy - Teacher 42.0 M)</option>
+              <option value="1BF24CS223">1BF24CS223 (Pranav Raghuraman - Teacher 28.0 M)</option>
+              <option value="1BF24CS190">1BF24CS190 (Namit Raj - Teacher 24.0 M)</option>
+            </select>
+            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-[#78716C]">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Student Identifier (USN) -->
+        <div>
+          <label class="block text-xs font-semibold text-[#44403C] uppercase tracking-wider mb-2">Student Name & USN</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <input type="text" id="studentName" value="" placeholder="Auto-detected from Cover Sheet" class="w-full bg-[#FCFAF7] hover:bg-white border border-[#D5CEBF] rounded-xl px-3.5 py-2.5 text-sm text-[#1C1917] font-medium placeholder-[#A8A29E] focus:bg-white focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/20 transition shadow-xs">
+            <input type="text" id="usn" value="" placeholder="Auto-detected USN" class="w-full bg-[#FCFAF7] hover:bg-white border border-[#D5CEBF] rounded-xl px-3.5 py-2.5 text-sm text-[#1C1917] font-mono font-medium placeholder-[#A8A29E] focus:bg-white focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/20 transition shadow-xs">
+          </div>
+        </div>
+
+        <!-- Subject Scheme Selection -->
+        <div>
+          <label class="block text-xs font-semibold text-[#44403C] uppercase tracking-wider mb-2">Subject / Rubric Scheme</label>
+          <div class="relative">
+            <select id="subject" class="w-full bg-[#FCFAF7] hover:bg-white border border-[#D5CEBF] rounded-xl px-3.5 py-2.5 text-sm text-[#1C1917] font-medium focus:bg-white focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/20 transition appearance-none cursor-pointer shadow-xs">
+              <option value="oom" selected>Object Oriented Modelling (23CS5PCOOM - CIE Test-1)</option>
+              <option value="aam">Advanced Algorithms (23CS5PEAAM - CIE Test-1)</option>
+            </select>
+            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-[#78716C]">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Tactile Drag & Drop Zone -->
+      <div class="mb-6">
+        <div id="dropZone" class="group relative border-2 border-dashed border-[#D2CABA] hover:border-indigo-500 bg-[#EAE5DC]/60 hover:bg-[#E2DDD3]/70 rounded-2xl p-9 text-center cursor-pointer transition-all duration-200">
+          <input type="file" id="fileInput" multiple accept="image/*,application/pdf,.pdf" class="hidden">
+          
+          <div class="flex flex-col items-center justify-center pointer-events-none">
+            <div class="w-14 h-14 rounded-2xl bg-[#FCFAF7] border border-[#D5CEBF] shadow-xs flex items-center justify-center mb-3.5 group-hover:scale-105 group-hover:border-indigo-300 transition-all duration-200">
+              <svg class="w-6 h-6 text-indigo-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+              </svg>
+            </div>
+            <p class="text-sm font-semibold text-[#1C1917]">
+              Click to select answer script files or drag & drop here
+            </p>
+            <p class="text-xs text-[#78716C] mt-1">
+              Supports multi-page PDF booklets and high-resolution scans (<span class="font-mono text-[11px] text-[#57534E]">PDF, JPG, PNG, WEBP</span>)
+            </p>
+          </div>
+        </div>
+
+        <!-- Selected Files Preview Grid -->
+        <div id="selectedFiles" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3.5 mt-4 hidden"></div>
+      </div>
+
+      <!-- Action Footer Row -->
+      <div class="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-[#D8D1C2]">
+        <div class="text-xs text-[#57534E] flex items-center gap-2 bg-[#EAE5DC] px-3 py-1.5 rounded-lg border border-[#D5CEBF]">
+          <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+          <span id="pageCount" class="font-bold font-mono text-[#1C1917]">0</span>
+          <span>file(s) queued for evaluation</span>
+        </div>
+
+        <button id="startBtn" disabled class="btn-primary px-6 py-2.5 rounded-xl disabled:opacity-40 disabled:pointer-events-none font-semibold text-sm text-white transition-all flex items-center gap-2 active:scale-95 cursor-pointer shadow-xs">
+          <span>Run Re-Evaluation Assessment</span>
+          <svg class="w-4 h-4 text-indigo-100" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- 2. Animated Progress Pipeline Tracker                                    -->
+    <!-- ======================================================================= -->
+    <section id="progressSection" class="surface-card rounded-2xl p-6 sm:p-8 mb-8 hidden">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div class="flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-xl bg-[#EAE5DC] border border-[#D5CEBF] flex items-center justify-center">
+            <span class="relative flex h-3 w-3">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-3 w-3 bg-indigo-600"></span>
+            </span>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-[#1C1917]">Re-Evaluation Pipeline in Progress</h3>
+            <p id="progressMessage" class="text-xs text-[#78716C] mt-0.5 font-medium">Initializing pipeline worker...</p>
+          </div>
+        </div>
+        <span id="statusBadge" class="text-xs px-3 py-1 rounded-full bg-[#EAE5DC] text-indigo-800 border border-indigo-200 font-mono font-semibold">
+          queued
+        </span>
+      </div>
+
+      <!-- Step Indicator Bar -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5 text-center text-xs font-medium">
+        <div id="step1" class="p-3 rounded-xl bg-[#EAE5DC] border border-[#D5CEBF] text-[#78716C] transition-all">1. Scribe Handwriting</div>
+        <div id="step2" class="p-3 rounded-xl bg-[#EAE5DC] border border-[#D5CEBF] text-[#78716C] transition-all">2. Any-Order Locator</div>
+        <div id="step3" class="p-3 rounded-xl bg-[#EAE5DC] border border-[#D5CEBF] text-[#78716C] transition-all">3. Semantic Rubric</div>
+        <div id="step4" class="p-3 rounded-xl bg-[#EAE5DC] border border-[#D5CEBF] text-[#78716C] transition-all">4. Discrepancy Matrix</div>
+      </div>
+
+      <!-- Animated Progress Track -->
+      <div class="w-full bg-[#EAE5DC] rounded-full h-2.5 overflow-hidden p-0.5 border border-[#D5CEBF]">
+        <div id="progressBar" class="bg-indigo-600 h-full rounded-full transition-all duration-300 w-1/12"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- 3. Comprehensive Results Dashboard                                      -->
+    <!-- ======================================================================= -->
+    <section id="resultsSection" class="hidden space-y-6">
+
+      <!-- Metrics Summary Header Card -->
+      <div class="surface-card rounded-2xl p-6 sm:p-8">
+        
+        <!-- Header Info -->
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[#D8D1C2] pb-5 mb-6">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-3">
+              <h2 class="text-xl sm:text-2xl font-extrabold text-[#1C1917] tracking-tight">Re-Evaluation Audit Report</h2>
+              <span id="flagBadge" class="text-xs px-3 py-1 rounded-full font-semibold"></span>
+            </div>
+            <p class="text-xs sm:text-sm text-[#78716C] font-medium" id="studentInfo">
+              Candidate: Navya Pandey (1BF24CS196) · Scheme: Object Oriented Modelling (23CS55PCOM)
+            </p>
+          </div>
+
+          <!-- Quick Action Buttons -->
+          <div class="flex items-center gap-2.5 no-print">
+            <button onclick="acceptAllVerified()" class="btn-emerald text-xs px-4 py-2.5 rounded-xl text-white font-semibold transition flex items-center gap-1.5 active:scale-95 cursor-pointer shadow-xs">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              <span>Accept All Verified</span>
+            </button>
+            <button onclick="window.print()" class="text-xs px-4 py-2.5 rounded-xl bg-[#EAE5DC] hover:bg-[#E3DDD1] border border-[#D5CEBF] text-[#292524] font-semibold transition flex items-center gap-1.5 shadow-xs active:scale-95 cursor-pointer">
+              <svg class="w-3.5 h-3.5 text-[#57534E]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+              <span>Export Audit Sheet</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Executive Stat Metric Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          
+          <!-- Card 1: Initial -->
+          <div class="relative overflow-hidden bg-[#EFEBE2] p-5 rounded-2xl border border-[#D8D1C2]">
+            <div class="flex items-center justify-between text-xs text-[#78716C] mb-2">
+              <span class="font-bold uppercase tracking-wider text-[11px] text-[#57534E]">Teacher's Initial</span>
+              <span class="px-2 py-0.5 rounded-md bg-[#F8F6F1] border border-[#D5CEBF] text-[#57534E] font-mono text-[10px] font-medium">Original</span>
+            </div>
+            <p id="metricOrig" class="text-2xl sm:text-3xl font-extrabold text-[#1C1917] tracking-tight">--</p>
+            <p class="text-xs text-[#78716C] mt-1.5 font-medium">Ground truth from examiner</p>
+          </div>
+
+          <!-- Card 2: AI Verified -->
+          <div class="relative overflow-hidden bg-[#EEF2FF] p-5 rounded-2xl border border-[#C7D2FE]">
+            <div class="flex items-center justify-between text-xs text-indigo-700 mb-2">
+              <span class="font-bold uppercase tracking-wider text-[11px]">RevalAI Verified</span>
+              <span class="px-2 py-0.5 rounded-md bg-white border border-[#C7D2FE] text-indigo-700 font-mono text-[10px] font-semibold">Cascaded</span>
+            </div>
+            <p id="metricSugg" class="text-2xl sm:text-3xl font-extrabold text-indigo-700 tracking-tight">--</p>
+            <p class="text-xs text-indigo-900/60 mt-1.5 font-medium">Evaluated against Benchmark Rubric</p>
+          </div>
+
+          <!-- Card 3: Discrepancy Delta -->
+          <div class="relative overflow-hidden bg-[#EFEBE2] p-5 rounded-2xl border border-[#D8D1C2]">
+            <div class="flex items-center justify-between text-xs text-[#78716C] mb-2">
+              <span class="font-bold uppercase tracking-wider text-[11px] text-[#57534E]">Net Discrepancy (Δ)</span>
+              <span class="px-2 py-0.5 rounded-md bg-[#F8F6F1] border border-[#D5CEBF] text-[#57534E] font-mono text-[10px] font-medium">Shift</span>
+            </div>
+            <p id="metricDiff" class="text-2xl sm:text-3xl font-extrabold text-[#1C1917] tracking-tight">--</p>
+            <p class="text-xs text-[#78716C] mt-1.5 font-medium">Marks gap from initial</p>
+          </div>
+
+          <!-- Card 4: Teacher Final Total -->
+          <div class="relative overflow-hidden bg-[#ECFDF5] p-5 rounded-2xl border border-[#A7F3D0]">
+            <div class="flex items-center justify-between text-xs text-emerald-800 mb-2">
+              <span class="font-bold uppercase tracking-wider text-[11px]">Final Certified</span>
+              <span class="px-2 py-0.5 rounded-md bg-white border border-[#A7F3D0] text-emerald-700 font-mono text-[10px] font-semibold">Audited</span>
+            </div>
+            <p id="metricFinal" class="text-2xl sm:text-3xl font-extrabold text-emerald-700 tracking-tight">--</p>
+            <p class="text-xs text-emerald-900/60 mt-1.5 font-medium">Live examiner confirmed</p>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- Interactive Filter Bar & Question Navigator                           -->
+      <!-- ===================================================================== -->
+      <div id="filterBar" class="surface-card rounded-2xl p-3.5 bg-[#F8F6F1]/95 backdrop-blur-xl flex flex-col md:flex-row md:items-center justify-between gap-3.5 sticky top-[72px] z-30">
+        
+        <!-- Segmented Control Filter Tabs -->
+        <div class="inline-flex items-center p-1 rounded-xl bg-[#EAE5DC] border border-[#D5CEBF] overflow-x-auto" id="filterTabs">
+          <button onclick="setFilter('all')" id="tab_all" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#292524] text-white shadow-xs transition cursor-pointer whitespace-nowrap">
+            All Questions (<span id="count_all">--</span>)
+          </button>
+          <button onclick="setFilter('flagged')" id="tab_flagged" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#9A3412] hover:bg-[#F4EDE2] transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span>Review Flags</span>
+            <span id="count_flagged" class="px-1.5 py-0.2 bg-[#FEF2E4] text-[#9A3412] border border-[#FED7AA] rounded-md text-[10px] font-mono font-bold">0</span>
+          </button>
+          <button onclick="setFilter('mcq')" id="tab_mcq" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#57534E] hover:text-[#1C1917] transition cursor-pointer whitespace-nowrap">
+            Part-A (Q1)
+          </button>
+          <button onclick="setFilter('theory')" id="tab_theory" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#57534E] hover:text-[#1C1917] transition cursor-pointer whitespace-nowrap">
+            Part-B & C (Q2–Q4)
+          </button>
+        </div>
+
+        <!-- Question Fast-Jump Pill Bar -->
+        <div class="flex items-center gap-1.5 overflow-x-auto py-1 max-w-full md:max-w-md lg:max-w-lg" id="questionPillBar">
+          <!-- Dynamically populated pills -->
+        </div>
+
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- Two-Column Workspace (Left: Evidence, Right: Question Cards)          -->
+      <!-- ===================================================================== -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left Column: Synchronized Script & OCR Inspector -->
+        <div class="lg:col-span-5 space-y-4 lg:sticky lg:top-[148px]">
+          
+          <div class="surface-card rounded-2xl p-5">
+            
+            <!-- Evidence Switcher Header -->
+            <div class="flex items-center justify-between border-b border-[#D8D1C2] pb-3.5 mb-4">
+              <div class="inline-flex p-1 rounded-xl bg-[#EAE5DC] border border-[#D5CEBF]">
+                <button onclick="switchEvidenceTab('pages')" id="btnTabPages" class="text-xs px-3.5 py-1.5 rounded-lg font-semibold bg-[#292524] text-white shadow-xs transition cursor-pointer">
+                  Script Pages
+                </button>
+                <button onclick="switchEvidenceTab('transcript')" id="btnTabTranscript" class="text-xs px-3.5 py-1.5 rounded-lg font-medium text-[#57534E] hover:text-[#1C1917] transition cursor-pointer">
+                  OCR Transcript
+                </button>
+              </div>
+
+              <button onclick="openFullscreenPreview()" class="text-xs px-2.5 py-1.5 rounded-lg bg-[#EAE5DC] hover:bg-[#E3DDD1] text-indigo-700 font-semibold flex items-center gap-1.5 border border-[#D5CEBF] transition cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+                <span>Zoom / Inspect</span>
+              </button>
+            </div>
+
+            <!-- Panel 1: Script Pages Gallery -->
+            <div id="panelPages">
+              <div id="pageImagesPreview" class="space-y-4 max-h-[620px] overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- Panel 2: OCR Transcript Viewer -->
+            <div id="panelTranscript" class="hidden">
+              <div class="flex items-center justify-between mb-2.5 text-xs text-[#78716C]">
+                <span class="font-medium">Verified Scribe Stream</span>
+                <button onclick="copyTranscript()" class="text-indigo-700 hover:text-indigo-800 font-mono text-[11px] font-semibold cursor-pointer">Copy Text 📋</button>
+              </div>
+              <div id="transcriptBox" class="inset-well rounded-xl p-4 text-xs text-[#1C1917] font-mono overflow-y-auto max-h-[560px] leading-relaxed whitespace-pre-wrap selection:bg-indigo-100"></div>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Right Column: Question Cards Container -->
+        <div class="lg:col-span-7 space-y-4">
+          <div id="questionsContainer" class="space-y-4">
+            <!-- Dynamically populated question cards -->
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ========================================================================= -->
+  <!-- Fullscreen Script Page Inspection Modal (Lightbox)                        -->
+  <!-- ========================================================================= -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 bg-[#1C1917]/75 backdrop-blur-md hidden flex flex-col justify-between p-4 sm:p-6">
+    <div class="flex items-center justify-between max-w-7xl mx-auto w-full bg-[#F8F6F1] px-5 py-3 rounded-2xl shadow-lg border border-[#D8D1C2]">
+      <div class="flex items-center gap-3">
+        <h3 class="font-bold text-sm sm:text-base text-[#1C1917]" id="lightboxTitle">Script Page Inspector</h3>
+        <span class="text-xs bg-[#EAE5DC] text-[#44403C] px-2.5 py-1 rounded-lg font-mono font-semibold border border-[#D5CEBF]" id="lightboxZoomLevel">100%</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="lightboxPrevBtn" onclick="navigateLightbox(-1)" class="px-3 py-1.5 rounded-lg bg-[#EAE5DC] hover:bg-[#E3DDD1] disabled:opacity-40 text-[#292524] text-xs font-mono font-medium border border-[#D5CEBF] transition cursor-pointer">← Prev</button>
+        <button id="lightboxNextBtn" onclick="navigateLightbox(1)" class="px-3 py-1.5 rounded-lg bg-[#EAE5DC] hover:bg-[#E3DDD1] disabled:opacity-40 text-[#292524] text-xs font-mono font-medium border border-[#D5CEBF] transition cursor-pointer">Next →</button>
+        <button onclick="zoomLightbox(1.2)" class="px-3 py-1.5 rounded-lg bg-[#EAE5DC] hover:bg-[#E3DDD1] text-[#292524] text-xs font-mono font-medium border border-[#D5CEBF] transition cursor-pointer">Zoom In (+)</button>
+        <button onclick="zoomLightbox(0.8)" class="px-3 py-1.5 rounded-lg bg-[#EAE5DC] hover:bg-[#E3DDD1] text-[#292524] text-xs font-mono font-medium border border-[#D5CEBF] transition cursor-pointer">Zoom Out (-)</button>
+        <button onclick="resetLightboxZoom()" class="px-3 py-1.5 rounded-lg bg-[#EAE5DC] hover:bg-[#E3DDD1] text-[#292524] text-xs font-mono font-medium border border-[#D5CEBF] transition cursor-pointer">Reset</button>
+        <button onclick="closeFullscreenPreview()" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition ml-2 shadow-xs cursor-pointer">✕ Close (Esc)</button>
+      </div>
+    </div>
+    <div class="flex-1 overflow-auto flex items-center justify-center p-4">
+      <img id="lightboxImage" src="" class="max-h-full max-w-full object-contain rounded-xl shadow-2xl bg-white p-2 transition-transform duration-150" alt="Full Script Page">
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- Footer -->
+  <footer class="border-t border-[#D8D1C2] bg-[#F8F6F1]/90 backdrop-blur-sm py-5 text-center text-xs text-[#78716C] mt-12">
+    <p class="font-medium">RevalAI Assessment Platform · Department of Computer Science & Engineering · B.M.S. College of Engineering</p>
+  </footer>
+
+  <!-- ========================================================================= -->
+  <!-- JavaScript Application Logic                                              -->
+  <!-- ========================================================================= -->
+  <script>
+    let selectedFilesList = [];
+    let currentSubmissionId = null;
+    let pollInterval = null;
+    let currentResultsData = null;
+    let currentFilter = 'all';
+    let lightboxScale = 1.0;
+
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const selectedFilesDiv = document.getElementById('selectedFiles');
+    const pageCountSpan = document.getElementById('pageCount');
+    const startBtn = document.getElementById('startBtn');
+    const studentRoster = document.getElementById('studentRoster');
+
+    // Dynamically populate available subject rubrics from backend /api/subjects
+    (async function loadSubjects() {
+      const subjectSelect = document.getElementById('subject');
+      if (!subjectSelect) return;
+      try {
+        const resp = await fetch('/api/subjects');
+        if (!resp.ok) return;
+        const subjects = await resp.json();
+        if (Array.isArray(subjects) && subjects.length > 0) {
+          subjectSelect.innerHTML = subjects.map(s => {
+            const label = `${s.subject_name} (${s.subject_code || s.subject_id} · ${s.question_count} Qs)`;
+            const sel = s.subject_id === 'oom' ? 'selected' : '';
+            return `<option value="${s.subject_id}" ${sel}>${label}</option>`;
+          }).join('');
+        }
+      } catch (e) {
+        // Fallback static options remain intact if offline
+      }
+    })();
+
+    // Sync student selection
+    if (studentRoster) {
+      studentRoster.addEventListener('change', function() {
+        if (this.value !== 'auto') {
+          document.getElementById('usn').value = this.value;
+          const optText = this.options[this.selectedIndex].text;
+          const match = optText.match(/\(([^-\)]+)/);
+          if (match) {
+            document.getElementById('studentName').value = match[1].trim();
+          }
+        } else {
+          document.getElementById('usn').value = '';
+          document.getElementById('studentName').value = '';
+        }
+      });
+    }
+
+    // Drag and drop handlers
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('border-indigo-500', 'bg-indigo-50/40'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('border-indigo-500', 'bg-indigo-50/40'));
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('border-indigo-500', 'bg-indigo-50/40');
+      handleFiles(e.dataTransfer.files);
+    });
+
+    fileInput.addEventListener('change', (e) => handleFiles(e.target.files));
+
+    function handleFiles(files) {
+      for (const f of files) {
+        if (f.type.startsWith('image/') || f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')) {
+          selectedFilesList.push(f);
+        }
+      }
+      renderSelectedFiles();
+    }
+
+    function renderSelectedFiles() {
+      pageCountSpan.innerText = selectedFilesList.length;
+      startBtn.disabled = selectedFilesList.length === 0;
+
+      if (selectedFilesList.length > 0) {
+        selectedFilesDiv.classList.remove('hidden');
+        selectedFilesDiv.innerHTML = '';
+        selectedFilesList.forEach((file, idx) => {
+          const card = document.createElement('div');
+          card.className = 'relative group bg-[#FCFAF7] border border-[#D5CEBF] rounded-xl p-2.5 text-center text-xs overflow-hidden shadow-2xs hover:border-indigo-300 transition';
+          const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+          const previewHtml = isPdf ? `
+            <div class="w-full h-16 flex flex-col items-center justify-center bg-indigo-50/80 rounded-lg mb-1.5 border border-indigo-200 text-indigo-800">
+              <span class="text-xs font-bold font-mono">PDF</span>
+              <span class="text-[10px] text-indigo-600 font-medium">Booklet</span>
+            </div>
+          ` : `
+            <img src="${URL.createObjectURL(file)}" class="w-full h-16 object-cover rounded-lg mb-1.5 border border-[#D5CEBF]">
+          `;
+
+          card.innerHTML = `
+            ${previewHtml}
+            <p class="truncate text-[#1C1917] text-[11px] font-medium px-1">${file.name}</p>
+            <button onclick="removeFile(${idx})" class="absolute top-1.5 right-1.5 bg-[#EAE5DB] hover:bg-rose-600 hover:text-white text-[#57534E] border border-[#D5CEBF] rounded-full w-5 h-5 flex items-center justify-center text-[10px] transition shadow-xs cursor-pointer">✕</button>
+          `;
+          selectedFilesDiv.appendChild(card);
+        });
+      } else {
+        selectedFilesDiv.classList.add('hidden');
+      }
+    }
+
+    function removeFile(idx) {
+      selectedFilesList.splice(idx, 1);
+      renderSelectedFiles();
+    }
+
+    function resetToUpload() {
+      document.getElementById('uploadSection').classList.remove('opacity-60', 'pointer-events-none', 'hidden');
+      document.getElementById('progressSection').classList.add('hidden');
+      document.getElementById('resultsSection').classList.add('hidden');
+      document.getElementById('navNewSubBtn').classList.add('hidden');
+      startBtn.disabled = selectedFilesList.length === 0;
+    }
+
+    // Trigger Pipeline
+    startBtn.addEventListener('click', async () => {
+      startBtn.disabled = true;
+      document.getElementById('uploadSection').classList.add('opacity-60', 'pointer-events-none');
+      document.getElementById('progressSection').classList.remove('hidden');
+      document.getElementById('resultsSection').classList.add('hidden');
+      document.getElementById('navNewSubBtn').classList.remove('hidden');
+
+      try {
+        // 1. Create submission
+        const createRes = await fetch('/api/submissions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            student_name: document.getElementById('studentName').value,
+            usn: document.getElementById('usn').value,
+            subject: document.getElementById('subject').value,
+            semester: 5
+          })
+        });
+        const createData = await createRes.json();
+        currentSubmissionId = createData.submission_id;
+
+        // 2. Upload images
+        updateProgress("Uploading script pages...", "uploading", 20, 1);
+        const formData = new FormData();
+        selectedFilesList.forEach(file => formData.append('files', file));
+
+        await fetch(`/api/submissions/${currentSubmissionId}/images`, {
+          method: 'POST',
+          body: formData
+        });
+
+        // 3. Trigger processing
+        updateProgress("Extracting student handwriting & line slicing...", "processing", 40, 2);
+        const procRes = await fetch(`/api/submissions/${currentSubmissionId}/process`, { method: 'POST' });
+        if (!procRes.ok) {
+          const errData = await procRes.json().catch(() => ({}));
+          throw new Error(errData.detail || "Failed to start pipeline");
+        }
+
+        // 4. Start polling
+        pollInterval = setInterval(checkStatus, 1500);
+
+      } catch (err) {
+        showToast("Pipeline error: " + err.message, "error");
+        document.getElementById('uploadSection').classList.remove('opacity-60', 'pointer-events-none');
+      }
+    });
+
+    async function checkStatus() {
+      try {
+        const res = await fetch(`/api/submissions/${currentSubmissionId}/status`);
+        const statusData = await res.json();
+
+        const status = statusData.status;
+        const msg = statusData.progress_message;
+
+        if (status === 'preprocessing') {
+          updateProgress(msg, status, 15, 1);
+        } else if (status === 'frontsheet_detection') {
+          updateProgress(msg, status, 30, 1);
+        } else if (status === 'frontsheet_missing') {
+          clearInterval(pollInterval);
+          updateProgress("⚠️ Front Sheet Not Found", status, 30, 1);
+          showToast("❌ " + msg, "error");
+          document.getElementById('uploadSection').classList.remove('opacity-60', 'pointer-events-none');
+        } else if (status === 'ocr_in_progress') {
+          updateProgress(msg, status, 55, 2);
+        } else if (status === 'grading_in_progress') {
+          updateProgress(msg, status, 85, 3);
+        } else if (status === 'completed') {
+          clearInterval(pollInterval);
+          updateProgress("Evaluation Complete! Loading results...", "completed", 100, 4);
+          setTimeout(loadResults, 500);
+        } else if (status === 'budget_exceeded') {
+          clearInterval(pollInterval);
+          updateProgress("⚠️ Stopped at Budget Cap", status, 100, 4);
+          showToast("⚠️ " + msg, "error");
+          setTimeout(loadResults, 500);
+          document.getElementById('uploadSection').classList.remove('opacity-60', 'pointer-events-none');
+        } else if (status === 'failed') {
+          clearInterval(pollInterval);
+          showToast("Pipeline failed: " + msg, "error");
+          document.getElementById('uploadSection').classList.remove('opacity-60', 'pointer-events-none');
+        }
+      } catch (err) {
+        console.error("Poll error:", err);
+      }
+    }
+
+    function updateProgress(message, status, pct, step = 1) {
+      document.getElementById('progressMessage').innerText = message;
+      document.getElementById('statusBadge').innerText = status;
+      document.getElementById('progressBar').style.width = pct + '%';
+
+      // Update step styles
+      for (let i = 1; i <= 4; i++) {
+        const stepElem = document.getElementById(`step${i}`);
+        if (i <= step) {
+          stepElem.className = 'p-3 rounded-xl bg-[#EAE5DC] text-indigo-800 border border-indigo-300 font-semibold shadow-2xs transition-all';
+        } else {
+          stepElem.className = 'p-3 rounded-xl bg-[#EFEBE2] border border-[#D8D1C2] text-[#78716C] font-medium transition-all';
+        }
+      }
+    }
+
+    async function loadResults() {
+      document.getElementById('progressSection').classList.add('hidden');
+      document.getElementById('uploadSection').classList.add('hidden');
+      document.getElementById('resultsSection').classList.remove('hidden');
+
+      const res = await fetch(`/api/submissions/${currentSubmissionId}/results`);
+      const data = await res.json();
+      currentResultsData = data;
+
+      // Metrics Summary
+      const subjectDisplay = data.subject || 'Object Oriented Modelling (23CS55PCOM)';
+      document.getElementById('studentInfo').innerText = `Candidate: ${data.student_name} (${data.usn}) · Scheme: ${subjectDisplay}`;
+      
+      const maxMarks = 50;
+      const origTotalStr = (data.original_total !== null && data.original_total !== undefined) ? `${data.original_total} / ${maxMarks}` : `-- / ${maxMarks}`;
+      const suggTotalStr = (data.suggested_total !== null && data.suggested_total !== undefined) ? `${data.suggested_total} / ${maxMarks}` : `-- / ${maxMarks}`;
+      document.getElementById('metricOrig').innerText = origTotalStr;
+      document.getElementById('metricSugg').innerText = suggTotalStr;
+
+      const diffElem = document.getElementById('metricDiff');
+      if (data.original_total !== null && data.original_total !== undefined && data.suggested_total !== null && data.suggested_total !== undefined) {
+        const diff = Math.round((data.suggested_total - data.original_total) * 10) / 10;
+        diffElem.innerText = (diff >= 0 ? '+' : '') + diff;
+        diffElem.className = 'text-2xl sm:text-3xl font-extrabold tracking-tight ' + (Math.abs(diff) >= 0.5 ? 'text-[#C2410C]' : 'text-[#1C1917]');
+      } else {
+        diffElem.innerText = '--';
+        diffElem.className = 'text-2xl sm:text-3xl font-extrabold tracking-tight text-[#78716C]';
+      }
+
+      const finalVal = (data.final_total !== null && data.final_total !== undefined) ? data.final_total : (data.original_total !== null && data.original_total !== undefined ? data.original_total : data.suggested_total);
+      document.getElementById('metricFinal').innerText = (finalVal !== null && finalVal !== undefined ? finalVal : '--') + ` / ${maxMarks}`;
+
+      // Review Flag Badge
+      const flagBadge = document.getElementById('flagBadge');
+      if (data.recheck_recommended_count > 0) {
+        flagBadge.className = 'text-xs px-3 py-1 rounded-full font-semibold bg-[#FEF2E4] text-[#9A3412] border border-[#FED7AA] flex items-center gap-1.5';
+        flagBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>${data.recheck_recommended_count} Question(s) Require Review</span>`;
+      } else {
+        flagBadge.className = 'text-xs px-3 py-1 rounded-full font-semibold bg-[#ECFDF5] text-[#166534] border border-[#A7F3D0] flex items-center gap-1.5';
+        flagBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-600"></span><span>Rubric Aligned (No Discrepancies)</span>`;
+      }
+
+      // Load Transcript
+      try {
+        const transRes = await fetch(`/api/submissions/${currentSubmissionId}/transcript`);
+        if (transRes.ok) {
+          document.getElementById('transcriptBox').innerText = await transRes.text();
+        }
+      } catch (e) {
+        document.getElementById('transcriptBox').innerText = "Transcript not available.";
+      }
+
+      // Load Script Page Previews
+      renderPagePreviews(data.page_files);
+
+      // Render Fast Jump Pill Bar & Questions
+      renderFastJumpPills(data.questions);
+      renderQuestionsList();
+    }
+
+    function renderPagePreviews(pageFiles) {
+      const pageImagesDiv = document.getElementById('pageImagesPreview');
+      pageImagesDiv.innerHTML = '';
+      const renderedPages = pageFiles && pageFiles.length > 0 ? pageFiles : ['page_01.jpg'];
+      renderedPages.forEach((imgName, i) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'group border border-[#D8D1C2] rounded-xl overflow-hidden bg-[#FCFAF7] shadow-2xs hover:border-indigo-400 transition cursor-pointer';
+        wrapper.onclick = () => openLightboxWithImage(`/api/submissions/${currentSubmissionId}/pages/${imgName}`, `Page ${i + 1} (${imgName})`);
+        
+        wrapper.innerHTML = `
+          <div class="px-3.5 py-2 bg-[#EAE5DC] text-xs text-[#44403C] font-mono flex items-center justify-between border-b border-[#D5CEBF]">
+            <span class="font-semibold flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-[#78716C]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              <span>Page ${i + 1}</span>
+            </span>
+            <span class="text-[11px] text-indigo-700 font-sans font-semibold group-hover:text-indigo-900 transition">Click to Zoom 🔍</span>
+          </div>
+          <div class="relative bg-[#EAE5DC]/50 flex items-center justify-center p-2.5 min-h-[180px]">
+            <img src="/api/submissions/${currentSubmissionId}/pages/${imgName}" class="w-full max-h-80 object-contain rounded-lg shadow-2xs bg-white" onerror="this.src=''; this.alt='Script preview'">
+          </div>
+        `;
+        pageImagesDiv.appendChild(wrapper);
+      });
+    }
+
+    function renderFastJumpPills(questions) {
+      const pillBar = document.getElementById('questionPillBar');
+      pillBar.innerHTML = '';
+      
+      let flaggedCount = 0;
+      questions.forEach(q => {
+        const isFlag = q.flag === 'recheck_recommended' || q.flag === 'low_ocr_confidence_review';
+        if (isFlag) flaggedCount++;
+
+        const btn = document.createElement('button');
+        btn.onclick = () => scrollToQuestion(q.question_no);
+        btn.className = `px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold transition active:scale-95 flex items-center gap-1 cursor-pointer shrink-0 ${
+          isFlag 
+            ? 'bg-[#FEF2E4] text-[#9A3412] border border-[#FED7AA] hover:bg-[#FDE7D2]' 
+            : 'bg-[#EAE5DC] text-[#57534E] hover:text-[#1C1917] hover:bg-[#DFD9CD] border border-[#D5CEBF]'
+        }`;
+        btn.innerHTML = `<span>${q.question_no}</span>${isFlag ? '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>' : ''}`;
+        pillBar.appendChild(btn);
+      });
+
+      document.getElementById('count_all').innerText = questions.length;
+      document.getElementById('count_flagged').innerText = flaggedCount;
+    }
+
+    function scrollToQuestion(qNo) {
+      const elem = document.getElementById(`card_q_${qNo}`);
+      if (elem) {
+        elem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        elem.classList.add('ring-2', 'ring-indigo-600');
+        setTimeout(() => elem.classList.remove('ring-2', 'ring-indigo-600'), 1500);
+      }
+    }
+
+    function setFilter(filterType) {
+      currentFilter = filterType;
+      
+      // Update segmented tab styles
+      ['all', 'flagged', 'mcq', 'theory'].forEach(t => {
+        const tab = document.getElementById(`tab_${t}`);
+        if (t === filterType) {
+          tab.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#292524] text-white shadow-2xs transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap';
+        } else {
+          tab.className = 'px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#57534E] hover:text-[#1C1917] transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap';
+        }
+      });
+
+      renderQuestionsList();
+    }
+
+    function renderQuestionsList() {
+      if (!currentResultsData) return;
+      const qContainer = document.getElementById('questionsContainer');
+      qContainer.innerHTML = '';
+
+      const isCodeSubject = !currentResultsData.subject.toLowerCase().includes('data') && !currentResultsData.subject.toLowerCase().includes('science');
+
+      const filteredQuestions = currentResultsData.questions.filter(q => {
+        const isFlagged = q.flag === 'recheck_recommended' || q.flag === 'low_ocr_confidence_review' || q.flag === 'diagram_discrepancy_flagged';
+        const isPartA = q.question_no.startsWith('1');
+
+        if (currentFilter === 'flagged') return isFlagged;
+        if (currentFilter === 'mcq') return isPartA;
+        if (currentFilter === 'theory') return !isPartA;
+        return true;
+      });
+
+      if (filteredQuestions.length === 0) {
+        qContainer.innerHTML = `
+          <div class="surface-card rounded-2xl p-10 text-center text-[#78716C]">
+            <p class="text-sm font-medium">No questions match the current filter (${currentFilter}).</p>
+          </div>
+        `;
+        return;
+      }
+
+      filteredQuestions.forEach(q => {
+        const isFlagged = q.flag === 'recheck_recommended' || q.flag === 'low_ocr_confidence_review';
+        const card = document.createElement('div');
+        card.id = `card_q_${q.question_no}`;
+        card.className = `surface-card surface-card-interactive rounded-2xl p-5 sm:p-6 space-y-4 ${
+          isFlagged ? 'border-[#FDBA74] bg-[#FFF9F3]' : ''
+        }`;
+
+        const isBlank = !q.transcribed_answer || q.transcribed_answer.includes('Blank response') || q.transcribed_answer === 'No answer found.';
+
+        // Evaluation Stage Badge
+        let stageBadge = '<span class="bg-[#EAE5DC] text-[#44403C] border border-[#D5CEBF] text-[11px] px-2.5 py-0.5 rounded-full font-mono font-medium">Cascade Evaluated</span>';
+        if (isBlank || q.evaluation_stage === 'blank_response_verified' || q.evaluation_stage === 'unanswered_fast_path') {
+          stageBadge = '<span class="bg-[#EAE5DC] text-[#78716C] border border-[#D5CEBF] text-[11px] px-2.5 py-0.5 rounded-full font-mono font-medium">Unattempted (0 M)</span>';
+        } else if (q.evaluation_stage === 'deterministic_key_verified') {
+          stageBadge = '<span class="bg-[#ECFDF5] text-[#166534] border border-[#A7F3D0] text-[11px] px-2.5 py-0.5 rounded-full font-mono font-medium">Verified Against Answer Key</span>';
+        } else if (q.evaluation_stage === 'arbitrated') {
+          stageBadge = '<span class="bg-[#EEF2FF] text-[#4338CA] border border-[#C7D2FE] text-[11px] px-2.5 py-0.5 rounded-full font-mono font-medium">⚖ Conflict Arbitrated</span>';
+        }
+
+        // Diagram / VLM Badge
+        let diagramBadge = '';
+        if (q.verification_status === 'diagram_evaluated' || (q.transcribed_answer && q.transcribed_answer.includes('Diagram'))) {
+          diagramBadge = '<span class="bg-[#F0FDF4] text-[#166534] border border-[#BBF7D0] text-[10px] px-2.5 py-0.5 rounded-full font-mono font-semibold">VLM: UML DIAGRAM</span>';
+        }
+
+        // Atomic Criteria Breakdown
+        let atomicHtml = '';
+        if (q.atomic_breakdown && q.atomic_breakdown.length > 0) {
+          atomicHtml = `
+            <div class="space-y-2 pt-1">
+              <div class="text-[11px] font-bold text-[#57534E] uppercase tracking-wider flex items-center justify-between">
+                <span>Atomic Rubric Verification</span>
+                <span class="text-[10px] font-mono font-normal text-[#78716C]">Graded against Benchmark Rubric</span>
+              </div>
+              <div class="space-y-2">
+                ${q.atomic_breakdown.map(pred => {
+                  const earned = pred.earned_marks !== undefined ? pred.earned_marks : (pred.passed ? pred.weight : 0);
+                  const isPartial = !pred.passed && earned > 0;
+                  const cardCls = pred.passed ? 'bg-[#F0FDF4] border-[#BBF7D0]' : (isPartial ? 'bg-[#FFFBEB] border-[#FDE68A]' : 'bg-[#FFF1F2] border-[#FECDD3]');
+                  const iconCls = pred.passed ? 'bg-[#15803D] text-white' : (isPartial ? 'bg-[#D97706] text-white' : 'bg-[#E11D48] text-white');
+                  const badgeCls = pred.passed ? 'bg-[#DCFCE7] text-[#166534]' : (isPartial ? 'bg-[#FEF3C7] text-[#92400E]' : 'bg-[#EAE5DC] text-[#78716C]');
+                  const borderCls = pred.passed ? 'border-[#22C55E]' : (isPartial ? 'border-[#F59E0B]' : 'border-[#F43F5E]');
+                  return `
+                  <div class="text-xs p-3 rounded-xl border ${cardCls} text-[#1C1917]">
+                    <div class="flex items-start justify-between gap-2">
+                      <span class="font-semibold flex items-start gap-2">
+                        <span class="inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] mt-0.5 shrink-0 ${iconCls} font-bold">${pred.passed ? '✓' : (isPartial ? '~' : '✕')}</span>
+                        <span><span class="font-mono text-[11px] text-[#78716C]">[${pred.predicate_id}]</span> ${pred.description}</span>
+                      </span>
+                      <span class="text-[11px] font-mono font-bold shrink-0 px-2 py-0.5 rounded-md ${badgeCls}">
+                        ${(earned > 0 ? '+' + earned : '0') + ' / ' + pred.weight + ' M'}
+                      </span>
+                    </div>
+                    ${pred.evidence_text ? `<p class="font-mono text-[11px] text-[#57534E] mt-2 pl-3 border-l-2 ${borderCls}">Evidence: "${pred.evidence_text}"</p>` : ''}
+                  </div>
+                `;}).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        // Benchmark key callout
+        let benchmarkKeyHtml = '';
+        if (q.correct_model_answer) {
+          benchmarkKeyHtml = `
+            <div class="text-xs bg-[#EEF2FF] border border-[#C7D2FE] rounded-xl px-3.5 py-2.5 text-[#1C1917] flex flex-wrap items-baseline gap-2">
+              <span class="text-indigo-800 font-semibold font-mono text-[11px] whitespace-nowrap">Benchmark Rubric Key:</span>
+              <span class="text-[#1C1917] font-semibold">${q.correct_model_answer}</span>
+            </div>
+          `;
+        }
+
+        const isReviewed = q.teacher_final_marks !== null && q.teacher_final_marks !== undefined;
+
+        card.innerHTML = `
+          <!-- Card Header -->
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#D8D1C2] pb-3.5">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xs font-mono font-bold text-indigo-800 bg-[#EAE5DC] px-3 py-1 rounded-lg border border-[#D5CEBF]">
+                Question ${q.question_no}
+              </span>
+              <span class="text-xs text-[#78716C] font-medium">(Max: ${q.max_marks} marks)</span>
+              ${isReviewed ? '<span class="text-[11px] px-2.5 py-0.5 bg-[#ECFDF5] text-[#166534] border border-[#A7F3D0] rounded-full font-semibold font-mono">✓ Reviewed</span>' : ''}
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${diagramBadge}
+              ${stageBadge}
+              <span class="text-[11px] px-2.5 py-0.5 rounded-full font-mono font-semibold ${isFlagged ? 'bg-[#FEF2E4] text-[#9A3412] border border-[#FED7AA]' : 'bg-[#EAE5DC] text-[#57534E] border border-[#D5CEBF]'}">
+                ${q.flag === 'low_ocr_confidence_review' ? '⚠ OCR Review' : (isFlagged ? '⚠ Discrepancy Flag' : 'Aligned')}
+              </span>
+            </div>
+          </div>
+
+          <!-- Score Comparator -->
+          <div class="grid grid-cols-2 gap-3.5 text-xs bg-[#EFEBE2] p-3.5 rounded-xl border border-[#D8D1C2]">
+            <div>
+              <span class="text-[#78716C] block text-[10px] uppercase font-bold tracking-wider mb-0.5">Teacher's Initial</span>
+              <strong class="text-[#1C1917] text-base font-extrabold">${q.original_marks} marks</strong>
+            </div>
+            <div class="border-l border-[#D5CEBF] pl-3.5">
+              <span class="text-indigo-700 block text-[10px] uppercase font-bold tracking-wider mb-0.5">RevalAI Verified</span>
+              <strong class="text-indigo-700 text-base font-extrabold">${q.suggested_marks} marks</strong>
+            </div>
+          </div>
+
+          <!-- Student Handwriting Snippet -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] font-bold text-[#57534E] uppercase tracking-wider">
+              <span>Student's Handwritten Response</span>
+              <span class="text-[10px] font-mono text-[#78716C] font-normal">Extracted from script</span>
+            </div>
+            ${isBlank ? `
+              <div class="inset-well p-3 rounded-xl text-[#78716C] italic font-mono text-xs">No response submitted for this question in the script (Blank response).</div>
+            ` : `
+              <div class="inset-well p-3.5 rounded-xl text-[#1C1917] whitespace-pre-wrap font-mono text-xs leading-relaxed">${q.transcribed_answer.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
+            `}
+          </div>
+
+          ${benchmarkKeyHtml}
+          ${atomicHtml}
+
+          <!-- Teacher Accept / Override Controls -->
+          <div class="pt-3.5 border-t border-[#D8D1C2] flex flex-wrap items-center justify-between gap-3 text-xs no-print">
+            <button onclick="acceptMarks('${q.question_no}', ${q.suggested_marks})" class="btn-emerald px-4 py-2 rounded-xl text-white font-semibold transition flex items-center gap-1.5 active:scale-95 cursor-pointer shadow-xs">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              <span>Accept Verified (${q.suggested_marks} M)</span>
+            </button>
+
+            <div class="flex items-center gap-1.5">
+              <button onclick="setQuickMark('${q.question_no}', 0.0)" class="px-2.5 py-1.5 rounded-lg bg-[#EAE5DC] hover:bg-[#E3DDD1] text-[#44403C] text-[11px] font-mono font-medium border border-[#D5CEBF] transition cursor-pointer">0 M</button>
+              <button onclick="setQuickMark('${q.question_no}', ${q.max_marks})" class="px-2.5 py-1.5 rounded-lg bg-[#EAE5DC] hover:bg-[#E3DDD1] text-[#44403C] text-[11px] font-mono font-medium border border-[#D5CEBF] transition cursor-pointer">Max</button>
+              <input type="number" step="0.5" min="0" max="${q.max_marks}" id="override_${q.question_no}" value="${q.teacher_final_marks !== null && q.teacher_final_marks !== undefined ? q.teacher_final_marks : q.original_marks}" class="w-16 bg-[#FCFAF7] border border-[#D5CEBF] rounded-lg px-2.5 py-1.5 text-right text-[#1C1917] font-mono font-semibold focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
+              <button onclick="overrideMarks('${q.question_no}')" class="px-3.5 py-1.5 rounded-lg bg-[#292524] hover:bg-[#1C1917] text-white transition font-semibold active:scale-95 shadow-xs cursor-pointer">
+                Override
+              </button>
+            </div>
+          </div>
+        `;
+        qContainer.appendChild(card);
+      });
+    }
+
+    function setQuickMark(qNo, val) {
+      const input = document.getElementById(`override_${qNo}`);
+      if (input) input.value = val;
+    }
+
+    async function acceptMarks(qNo, marks) {
+      await fetch(`/api/submissions/${currentSubmissionId}/results/${qNo}/review`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'accept', final_marks: marks })
+      });
+      showToast(`Question ${qNo}: Accepted verified mark (${marks} M)`);
+      loadResults();
+    }
+
+    async function overrideMarks(qNo) {
+      const val = parseFloat(document.getElementById('override_' + qNo).value);
+      if (isNaN(val)) return showToast("Please enter valid marks.", "error");
+      await fetch(`/api/submissions/${currentSubmissionId}/results/${qNo}/review`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'override', final_marks: val, override_reason: 'Teacher manual adjustment' })
+      });
+      showToast(`Question ${qNo}: Overridden to ${val} M`);
+      loadResults();
+    }
+
+    async function acceptAllVerified() {
+      if (!currentResultsData) return;
+      if (!confirm("Accept all RevalAI verified marks across all questions?")) return;
+      
+      const promises = currentResultsData.questions.map(q => {
+        return fetch(`/api/submissions/${currentSubmissionId}/results/${q.question_no}/review`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'accept', final_marks: q.suggested_marks })
+        });
+      });
+
+      await Promise.all(promises);
+      showToast("All verified marks accepted successfully!", "success");
+      loadResults();
+    }
+
+    function switchEvidenceTab(tab) {
+      const panelPages = document.getElementById('panelPages');
+      const panelTranscript = document.getElementById('panelTranscript');
+      const btnTabPages = document.getElementById('btnTabPages');
+      const btnTabTranscript = document.getElementById('btnTabTranscript');
+
+      if (tab === 'pages') {
+        panelPages.classList.remove('hidden');
+        panelTranscript.classList.add('hidden');
+        btnTabPages.className = 'text-xs px-3.5 py-1.5 rounded-lg font-semibold bg-[#292524] text-white shadow-xs transition cursor-pointer';
+        btnTabTranscript.className = 'text-xs px-3.5 py-1.5 rounded-lg font-medium text-[#57534E] hover:text-[#1C1917] transition cursor-pointer';
+      } else {
+        panelPages.classList.add('hidden');
+        panelTranscript.classList.remove('hidden');
+        btnTabTranscript.className = 'text-xs px-3.5 py-1.5 rounded-lg font-semibold bg-[#292524] text-white shadow-xs transition cursor-pointer';
+        btnTabPages.className = 'text-xs px-3.5 py-1.5 rounded-lg font-medium text-[#57534E] hover:text-[#1C1917] transition cursor-pointer';
+      }
+    }
+
+    function copyTranscript() {
+      const text = document.getElementById('transcriptBox').innerText;
+      navigator.clipboard.writeText(text);
+      showToast("OCR Transcript copied to clipboard!", "success");
+    }
+
+    // Lightbox / Zoom & Page Navigation controls
+    let currentLightboxIndex = 0;
+
+    function openFullscreenPreview() {
+      if (!currentResultsData || !currentResultsData.page_files || currentResultsData.page_files.length === 0) return;
+      openLightboxWithImage(`/api/submissions/${currentSubmissionId}/pages/${currentResultsData.page_files[0]}`, 'Script Page 1');
+    }
+
+    function openLightboxWithImage(imgUrl, title) {
+      const files = (currentResultsData && currentResultsData.page_files) ? currentResultsData.page_files : [];
+      const foundIdx = files.findIndex(f => imgUrl.endsWith('/' + f));
+      currentLightboxIndex = foundIdx >= 0 ? foundIdx : 0;
+
+      lightboxScale = 1.0;
+      const total = files.length;
+      document.getElementById('lightboxTitle').innerText = total > 0 ? `${title} (${currentLightboxIndex + 1} / ${total})` : title;
+      document.getElementById('lightboxZoomLevel').innerText = '100%';
+      const img = document.getElementById('lightboxImage');
+      img.src = imgUrl;
+      img.style.transform = `scale(1)`;
+
+      const prevBtn = document.getElementById('lightboxPrevBtn');
+      const nextBtn = document.getElementById('lightboxNextBtn');
+      if (prevBtn) prevBtn.disabled = currentLightboxIndex <= 0;
+      if (nextBtn) nextBtn.disabled = currentLightboxIndex >= total - 1;
+
+      document.getElementById('lightboxModal').classList.remove('hidden');
+    }
+
+    function navigateLightbox(delta) {
+      const files = (currentResultsData && currentResultsData.page_files) ? currentResultsData.page_files : [];
+      if (!files.length) return;
+      const nextIdx = currentLightboxIndex + delta;
+      if (nextIdx < 0 || nextIdx >= files.length) return;
+      openLightboxWithImage(
+        `/api/submissions/${currentSubmissionId}/pages/${files[nextIdx]}`,
+        `Script Page ${nextIdx + 1}`
+      );
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const modal = document.getElementById('lightboxModal');
+      if (!modal || modal.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeFullscreenPreview();
+      else if (e.key === 'ArrowLeft') navigateLightbox(-1);
+      else if (e.key === 'ArrowRight') navigateLightbox(1);
+    });
+
+    function closeFullscreenPreview() {
+      document.getElementById('lightboxModal').classList.add('hidden');
+    }
+
+    function zoomLightbox(factor) {
+      lightboxScale = Math.max(0.5, Math.min(3.0, lightboxScale * factor));
+      document.getElementById('lightboxImage').style.transform = `scale(${lightboxScale})`;
+      document.getElementById('lightboxZoomLevel').innerText = Math.round(lightboxScale * 100) + '%';
+    }
+
+    function resetLightboxZoom() {
+      lightboxScale = 1.0;
+      document.getElementById('lightboxImage').style.transform = `scale(1)`;
+      document.getElementById('lightboxZoomLevel').innerText = '100%';
+    }
+
+    // Toast notifications
+    function showToast(msg, type = "info") {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `px-4 py-2.5 rounded-xl text-xs font-semibold shadow-md flex items-center gap-2 border transition-all duration-300 transform translate-y-2 opacity-0 pointer-events-auto bg-[#F8F6F1] text-[#1C1917] ${
+        type === 'error' 
+          ? 'bg-[#FFF1F2] text-[#9F1239] border-[#FECDD3]' 
+          : (type === 'success' ? 'bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]' : 'bg-[#F8F6F1] text-[#1C1917] border-[#D8D1C2]')
+      }`;
+      toast.innerHTML = `<span>${type === 'error' ? '✕' : (type === 'success' ? '✓' : 'ℹ')}</span><span>${msg}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      }, 10);
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+  </script>
+</body>
+</html>

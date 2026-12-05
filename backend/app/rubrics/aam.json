@@ -1,0 +1,339 @@
+{
+  "subject_id": "aam",
+  "subject_name": "Advanced Algorithms",
+  "subject_code": "23CS5PEAAM",
+  "domain_type": "algorithms_dp_flow",
+  "verification_strategy": "multimodal_neuro_symbolic_algorithms",
+  "total_marks": 50,
+  "fingerprint_hints": [
+    "dynamic programming",
+    "greedy",
+    "top-down",
+    "bottom-up",
+    "memoization",
+    "tabulation",
+    "fibonacci",
+    "residual graph",
+    "flow network",
+    "bipartite",
+    "super source",
+    "super sink",
+    "egg drop",
+    "rod cutting",
+    "matrix chain",
+    "edit distance",
+    "intention",
+    "execution",
+    "ford-fulkerson",
+    "min-cut",
+    "longest increasing subsequence"
+  ],
+  "or_groups": {
+    "partB_choice": [["2c"], ["2d"]],
+    "partC_choice": [["3a", "3b"], ["4a", "4b"]]
+  },
+  "questions": [
+    {
+      "question_no": "1a",
+      "part": "PART-A",
+      "max_marks": 5.0,
+      "type": "theory",
+      "eval_mode": "theory",
+      "topic": "Characteristics of Dynamic Programming and Difference from Greedy Approach",
+      "aliases": ["1a", "1)a", "1[a]", "characteristics of dynamic programming", "greedy vs dp", "greedy approach"],
+      "correct_model_answer": "Characteristics of DP (3M): Solves complex optimization problems by breaking them into smaller overlapping subproblems, uses optimal substructure, and stores/memoizes results to avoid recomputation. Greedy vs DP (2M, any 2 differences): Greedy makes best local choice never revisiting choices, optimal only when greedy-choice holds (usually faster, low memory); DP evaluates multiple subproblems & combines optimal sub-solutions (guarantees global optimality, higher memory).",
+      "predicates": [
+        {
+          "id": "P_1a_dp_chars",
+          "description": "Outlines 3 characteristics of Dynamic Programming (overlapping subproblems, optimal substructure / optimization, storing/reusing subproblem solutions)",
+          "weight": 3.0,
+          "category": "conceptual_definition",
+          "required_keyword_groups": [
+            ["dynamic programming", "dp", "optimization"],
+            ["subproblem", "divide", "break"],
+            ["store", "storing", "memoiz", "tabulat", "avoid recomput"]
+          ]
+        },
+        {
+          "id": "P_1a_greedy_vs_dp",
+          "description": "Compares Greedy vs DP with at least 2 valid differences (local choice vs global subproblem combination, optimality guarantee, speed/memory)",
+          "weight": 2.0,
+          "category": "comparison",
+          "required_keyword_groups": [
+            ["greedy", "local"],
+            ["optimal", "subproblem", "memory", "store", "revisit", "choice"]
+          ],
+          "partial": [{"id": "partial_1a_diff", "when": "Gives only 1 difference between Greedy and DP", "marks": 1.0}]
+        }
+      ]
+    },
+    {
+      "question_no": "1b",
+      "part": "PART-A",
+      "max_marks": 5.0,
+      "type": "theory",
+      "eval_mode": "theory",
+      "topic": "Top-Down vs Bottom-Up Dynamic Programming with Suitable Example",
+      "aliases": ["1b", "1)b", "1[b]", "top-down", "bottom-up", "memoization", "tabulation", "fibonacci"],
+      "correct_model_answer": "Differences (3M, any 3): Top-down uses recursion + memoization from main problem to subproblems (computes needed subproblems, call-stack overhead); Bottom-up uses iteration + tabulation from base cases up to main problem (no recursion overhead). Suitable Example (2M): e.g., Fibonacci F(n)=F(n-1)+F(n-2), F(0)=0, F(1)=1 tracing Top-Down vs Bottom-Up.",
+      "predicates": [
+        {
+          "id": "P_1b_top_vs_bottom",
+          "description": "Explains at least 3 valid differences between Top-Down (recursion/memoization, starts from main problem) and Bottom-Up (iteration/tabulation, starts from base subproblems)",
+          "weight": 3.0,
+          "category": "comparison",
+          "required_keyword_groups": [
+            ["top down", "top-down", "memoiz", "recurs"],
+            ["bottom up", "bottom-up", "tabul", "iterat", "base"]
+          ]
+        },
+        {
+          "id": "P_1b_example",
+          "description": "Provides a concrete traced example (e.g., Fibonacci F(n)=F(n-1)+F(n-2) or recurrence walkthrough)",
+          "weight": 2.0,
+          "category": "example",
+          "required_keyword_groups": [
+            ["fibonacci", "f(", "example", "for eg", "f(n)", "base case"]
+          ]
+        }
+      ]
+    },
+    {
+      "question_no": "2a",
+      "part": "PART-B",
+      "max_marks": 5.0,
+      "type": "diagram",
+      "eval_mode": "graph_flow",
+      "diagram_type": "graph_flow",
+      "topic": "Flow Network Analysis and Equivalent Residual Graph",
+      "aliases": ["2a", "2)a", "2[a]", "residual graph", "flow network", "equivalent graph"],
+      "correct_model_answer": "Complete equivalent residual graph (5M) on vertices {s, a, b, c, d, t} showing forward remaining capacities and backward residual flow edges: s->a: 15; a->b: 8 and b->a: 4; b->t: 3 and t->b: 4; a->d: 5 and d->a: 0; c->s: 4 and s->c: 0; d->c: 4 and c->d: 0; c->b: 3 and b->c: 0; d->t: 10 and t->d: 0.",
+      "predicates": [
+        {
+          "id": "P_2a_residual_nodes_edges",
+          "description": "Draws complete residual graph over vertices s, a, b, c, d, t including backward residual edges for positive flows (5M total graph: topology part 2M)",
+          "weight": 2.0,
+          "category": "graph_flow_diagram"
+        },
+        {
+          "id": "P_2a_residual_weights",
+          "description": "Computes accurate forward/backward residual edge capacities (s->a:15, a->b:8/b->a:4, b->t:3/t->b:4, a->d:5, c->s:4, d->c:4, c->b:3, d->t:10)",
+          "weight": 3.0,
+          "category": "graph_flow_values"
+        }
+      ]
+    },
+    {
+      "question_no": "2b",
+      "part": "PART-B",
+      "max_marks": 5.0,
+      "type": "diagram",
+      "eval_mode": "graph_flow",
+      "diagram_type": "graph_flow",
+      "topic": "Maximum Bipartite Matching (Students S1-S4 to Projects P1-P4) via Flow Network",
+      "aliases": ["2b", "2)b", "2[b]", "bipartite", "super source", "super sink", "s1", "p1", "matching"],
+      "correct_model_answer": "4 steps with neat flow graph (5M): Step 1 identify sets {S1..S4}, {P1..P4}; Step 2 add super-source S and super-sink T with capacity-1 edges; Step 3 construct bipartite flow network (S1->P1,P2; S2->P1,P3; S3->P2,P4; S4->P2,P3); Step 4 apply Ford-Fulkerson augmenting paths -> Maximum flow/matching = 4: (S1,P1), (S2,P3), (S3,P4), (S4,P2) or valid equivalent matching of size 4.",
+      "predicates": [
+        {
+          "id": "P_2b_bipartite_setup",
+          "description": "Identifies student/project sets and constructs unit-capacity super-source S and super-sink T",
+          "weight": 1.5,
+          "category": "graph_flow_setup"
+        },
+        {
+          "id": "P_2b_flow_graph",
+          "description": "Draws neat bipartite flow network connecting S -> S1..S4 -> P1..P4 -> T with valid mappings",
+          "weight": 2.0,
+          "category": "graph_flow_diagram"
+        },
+        {
+          "id": "P_2b_matching",
+          "description": "Finds augmenting paths / valid maximum matching of size 4 (e.g., S1-P1, S2-P3, S3-P4, S4-P2)",
+          "weight": 1.5,
+          "category": "graph_flow_values"
+        }
+      ]
+    },
+    {
+      "question_no": "2c",
+      "part": "PART-B",
+      "max_marks": 10.0,
+      "type": "dp_table_algorithm",
+      "eval_mode": "dp_table_algorithm",
+      "topic": "Egg Dropping DP Algorithm (2 Phones, 5 Floors)",
+      "aliases": ["2c", "2)c", "2[c]", "egg drop", "smartphone", "5 floors", "eggfloor", "2 identical prototype"],
+      "correct_model_answer": "Algorithm (5M): eggDrop(n=2, k=5) DP with eggFloor[i][j] = min_x (1 + max(eggFloor[i-1][x-1], eggFloor[i][j-x])), base cases eggFloor[i][0]=0, eggFloor[i][1]=1, eggFloor[1][j]=j. Problem & Optimal Floor (5M): DP table rows (0..2 phones x 0..5 floors) giving min worst-case trials = 3 (optimal first drop floor 2 or 3).",
+      "predicates": [
+        {
+          "id": "P_2c_algorithm",
+          "description": "Designs DP recurrence/algorithm eggFloor[i][j] = min(1 + max(eggFloor[i-1][x-1], eggFloor[i][j-x])) with base cases",
+          "weight": 5.0,
+          "category": "algorithm"
+        },
+        {
+          "id": "P_2c_dp_table_answer",
+          "description": "Constructs 2-egg 5-floor DP table and determines minimum worst-case tests = 3 and optimal starting floor",
+          "weight": 5.0,
+          "category": "dp_table"
+        }
+      ]
+    },
+    {
+      "question_no": "2d",
+      "part": "PART-B",
+      "max_marks": 10.0,
+      "type": "dp_table_algorithm",
+      "eval_mode": "dp_table_algorithm",
+      "topic": "Bottom-Up DP for Rod-Cutting Problem (Length 6m, Prices [2,5,7,8,10,13])",
+      "aliases": ["2d", "2)d", "2[d]", "rod cutting", "rod-cutting", "wooden rod", "maximum revenue"],
+      "correct_model_answer": "Algorithm (5M): Bottom-up ROD-CUTTING(p, n) with R[0]=0, R[i] = max_{1<=j<=i}(p[j] + R[i-j]) or 2D table DP[i][n] = max(DP[top], DP[n-i] + p[i]). Tracing & Optimal Cuts (5M): Table R[0..6] = [0, 2, 5, 7, 10, 12, 15]; Maximum revenue = 15 by cutting rod into three pieces of length 2 (2m + 2m + 2m = 6m).",
+      "predicates": [
+        {
+          "id": "P_2d_algorithm",
+          "description": "Provides bottom-up DP rod-cutting algorithm & recurrence max(p[j]+R[i-j]) / max(DP[top], DP[n-i]+P[i])",
+          "weight": 5.0,
+          "category": "algorithm"
+        },
+        {
+          "id": "P_2d_dp_table_trace",
+          "description": "Constructs complete DP table for rod length 6 yielding R[0..6] = 0, 2, 5, 7, 10, 12, 15",
+          "weight": 3.5,
+          "category": "dp_table"
+        },
+        {
+          "id": "P_2d_optimal_cuts",
+          "description": "Identifies Maximum Revenue = 15 and optimal cut (three pieces of length 2)",
+          "weight": 1.5,
+          "category": "final_answer"
+        }
+      ]
+    },
+    {
+      "question_no": "3a",
+      "part": "PART-C",
+      "max_marks": 10.0,
+      "type": "dp_table_algorithm",
+      "eval_mode": "dp_table_algorithm",
+      "topic": "Matrix Chain Multiplication DP (A1:10x20, A2:20x30, A3:30x40, A4:40x30)",
+      "aliases": ["3a", "3)a", "3[a]", "matrix chain", "parenthesization", "scalar multiplications", "10x20", "30000"],
+      "correct_model_answer": "Algorithm (4M): MATRIX-CHAIN-ORDER(p, n) with m[i,j]=min_{i<=k<j}(m[i,k]+m[k+1,j]+p_{i-1}p_kp_j) and 3 nested loops. Tables m & s (2M+2M=4M): m=[[0,6000,18000,30000],[0,24000,48000],[0,36000],[0]]; s[1,2]=1, s[1,3]=2, s[1,4]=3, s[2,3]=2, s[2,4]=3, s[3,4]=3. Min cost = 30,000, optimal parenthesization ((A1A2)A3)A4 (1M), Time complexity O(n^3) (1M).",
+      "predicates": [
+        {
+          "id": "P_3a_algorithm",
+          "description": "Designs MATRIX-CHAIN-ORDER algorithm and recurrence m[i,j] = min(m[i,k] + m[k+1,j] + p_{i-1}*p_k*p_j)",
+          "weight": 4.0,
+          "category": "algorithm"
+        },
+        {
+          "id": "P_3a_m_table",
+          "description": "Computes cost table m[i,j] accurately (6000, 18000, 30000, 24000, 48000, 36000)",
+          "weight": 2.0,
+          "category": "dp_table"
+        },
+        {
+          "id": "P_3a_s_table",
+          "description": "Computes split table s[i,j] accurately (1, 2, 3, 2, 3, 3)",
+          "weight": 2.0,
+          "category": "dp_table"
+        },
+        {
+          "id": "P_3a_answer_complexity",
+          "description": "States Minimum cost = 30,000, parenthesization ((A1A2)A3)A4, and Time complexity O(n^3)",
+          "weight": 2.0,
+          "category": "final_answer"
+        }
+      ]
+    },
+    {
+      "question_no": "3b",
+      "part": "PART-C",
+      "max_marks": 10.0,
+      "type": "dp_table_algorithm",
+      "eval_mode": "dp_table_algorithm",
+      "topic": "Edit Distance DP (INTENTION -> EXECUTION)",
+      "aliases": ["3b", "3)b", "3[b]", "edit distance", "intention", "execution", "minimum number of operations"],
+      "correct_model_answer": "Algorithm (4M): EditDistance DP with base cases d[i,0]=i, d[0,j]=j and transition d[i,j]=d[i-1,j-1] if s[i]==t[j] else 1+min(d[i-1,j], d[i,j-1], d[i-1,j-1]). Problem DP Table (4M): Complete 10x10 table for INTENTION->EXECUTION giving bottom-right answer 5. Operations (2M): 5 REPLACE operations OR 1 deletion + 1 insertion + 3 replace.",
+      "predicates": [
+        {
+          "id": "P_3b_algorithm",
+          "description": "Provides Edit Distance DP algorithm with base row/col initialization and min(insert, delete, replace) recurrence",
+          "weight": 4.0,
+          "category": "algorithm"
+        },
+        {
+          "id": "P_3b_dp_table",
+          "description": "Constructs final valid 10x10 Edit Distance DP table (ignoring crossed-out attempts) yielding min cost = 5",
+          "weight": 4.0,
+          "category": "dp_table"
+        },
+        {
+          "id": "P_3b_operations",
+          "description": "Identifies minimum operations = 5 and transformation operations (5 replace OR 1 del + 1 ins + 3 replace)",
+          "weight": 2.0,
+          "category": "final_answer"
+        }
+      ]
+    },
+    {
+      "question_no": "4a",
+      "part": "PART-C",
+      "max_marks": 10.0,
+      "type": "diagram",
+      "eval_mode": "graph_flow",
+      "diagram_type": "graph_flow",
+      "topic": "Ford-Fulkerson Maximum Flow (Nodes 1..6) and Min-Cut Theorem Verification",
+      "aliases": ["4a", "4)a", "4[a]", "ford-fulkerson", "ford fulkerson", "min-cut", "min cut", "emergency communication", "max flow"],
+      "correct_model_answer": "Ford-Fulkerson Algorithm (4M). Problem & Max Flow (4M): Augmenting paths 1->2->4->6 (2), 1->2->5->4->6 (4), 1->2->5->6 (2), 1->3->5->6 (6) -> Max flow = 14. Min-Cut Verification (2M): Min-cut edges (2->4, 5->4, 5->6) with capacity 2+4+8=14 matching Max flow.",
+      "predicates": [
+        {
+          "id": "P_4a_algorithm",
+          "description": "Designs Ford-Fulkerson algorithm initializing flow 0 and augmenting along residual paths s->t",
+          "weight": 4.0,
+          "category": "algorithm"
+        },
+        {
+          "id": "P_4a_max_flow",
+          "description": "Traces valid augmenting paths and computes Max flow = 14",
+          "weight": 4.0,
+          "category": "graph_flow_values"
+        },
+        {
+          "id": "P_4a_min_cut",
+          "description": "Applies Min-Cut theorem identifying cut edges (2->4, 5->4, 5->6) of total capacity 14",
+          "weight": 2.0,
+          "category": "graph_flow_diagram"
+        }
+      ]
+    },
+    {
+      "question_no": "4b",
+      "part": "PART-C",
+      "max_marks": 10.0,
+      "type": "dp_table_algorithm",
+      "eval_mode": "dp_table_algorithm",
+      "topic": "Longest Increasing Subsequence DP ([10, 22, 9, 33, 21, 50, 41])",
+      "aliases": ["4b", "4)b", "4[b]", "longest increasing subsequence", "strictly increases", "10, 22, 9, 33"],
+      "correct_model_answer": "Algorithm (4M): LIS DP initializing lis[i]=1 and updating if arr[i]>arr[j] and lis[i]<lis[j]+1 then lis[i]=lis[j]+1. Problem Tracing (4M): Computes lis array giving length 4 and subsequence 10 -> 22 -> 33 -> 50 (or 10 -> 22 -> 33 -> 41). Time Complexity (2M): O(n^2).",
+      "predicates": [
+        {
+          "id": "P_4b_algorithm",
+          "description": "Provides LIS DP algorithm with lis[i]=1 initialization and arr[i]>arr[j] relaxation",
+          "weight": 4.0,
+          "category": "algorithm"
+        },
+        {
+          "id": "P_4b_trace",
+          "description": "Applies LIS to [10,22,9,33,21,50,41] finding length 4 and valid subsequence (10->22->33->50 or 41)",
+          "weight": 4.0,
+          "category": "dp_table"
+        },
+        {
+          "id": "P_4b_complexity",
+          "description": "States exact time complexity O(n^2)",
+          "weight": 2.0,
+          "category": "final_answer"
+        }
+      ]
+    }
+  ]
+}

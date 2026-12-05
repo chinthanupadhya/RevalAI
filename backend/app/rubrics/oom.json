@@ -1,0 +1,574 @@
+{
+  "subject_id": "oom",
+  "subject_name": "Object Oriented Modelling",
+  "subject_code": "23CS5PCOOM",
+  "domain_type": "oom_uml_cie",
+  "verification_strategy": "multimodal_hierarchical_predicate_graph",
+  "total_marks": 50,
+  "fingerprint_hints": [
+    "guard condition",
+    "association class",
+    "qualified association",
+    "book",
+    "author",
+    "page",
+    "security camera",
+    "standby",
+    "recording",
+    "multiple inheritance",
+    "signal event",
+    "change event",
+    "time event",
+    "coffee machine",
+    "atm",
+    "vehicle",
+    "telephone",
+    "university course",
+    "enrollment"
+  ],
+  "or_groups": {
+    "partB_choice": [["2c"], ["2d"]],
+    "partC_choice": [["3a", "3b"], ["4a", "4b"]]
+  },
+  "questions": [
+    {
+      "question_no": "1a",
+      "part": "PART-A",
+      "max_marks": 5.0,
+      "type": "hybrid",
+      "eval_mode": "hybrid",
+      "topic": "Association Class and Qualified Association with examples",
+      "aliases": ["1a", "a)", "1)a", "association class", "qualified association"],
+      "correct_model_answer": "1) Association class (2.5M): Association that is also a class, deriving identity from links of constituent classes, having attributes/operations, represented as a box attached to the association by a dashed line (e.g., File-AccessibleBy-User or Employee-WorksFor-Company). 2) Qualified association (2.5M): Uses a qualifier attribute box at the association end to disambiguate 'many' objects, reducing effective multiplicity from 'many' to 'one' (e.g., Bank + [accountNumber] -> 0..1 Account).",
+      "rubric_points": [
+        {
+          "id": "rp_1a_1",
+          "description": "Association class definition, dashed-line box notation, and UML diagram example (2.5 marks).",
+          "marks": 2.5
+        },
+        {
+          "id": "rp_1a_2",
+          "description": "Qualified association definition, multiplicity reduction (many to one/0..1), qualifier box notation, and UML diagram example (2.5 marks).",
+          "marks": 2.5
+        }
+      ],
+      "predicates": [
+        {
+          "id": "P_1a_assoc_def",
+          "description": "Defines association class (association that is also a class with attributes/operations) and dashed-line UML notation",
+          "weight": 1.5,
+          "category": "conceptual_definition",
+          "required_keyword_groups": [
+            ["association that is also a class", "also a class", "both association and class"],
+            ["attribute", "operation", "identity"],
+            ["dashed", "dotted"]
+          ]
+        },
+        {
+          "id": "P_1a_assoc_ex",
+          "description": "Provides valid UML diagram example of an association class (e.g., Employee-WorksFor-Company or File-AccessibleBy-User)",
+          "weight": 1.0,
+          "category": "uml_diagram",
+          "required_keyword_groups": [
+            ["dashed", "dotted", "accessibleby", "worksfor", "enrolled"]
+          ]
+        },
+        {
+          "id": "P_1a_qual_def",
+          "description": "Defines qualified association using a qualifier attribute to disambiguate target objects and reduce multiplicity from many to one/0..1",
+          "weight": 1.5,
+          "category": "conceptual_definition",
+          "required_keyword_groups": [
+            ["qualifier", "disambiguat", "selects among", "degrad", "reduc"],
+            ["many to one", "many-to-one", "0..1", "1..1", "singular", "reduc", "degrad"]
+          ],
+          "partial": [{"id": "partial_1a_qual_def", "when": "Mentions qualifier or multiplicity reduction without full disambiguation", "marks": 0.5}]
+        },
+        {
+          "id": "P_1a_qual_ex",
+          "description": "Provides valid UML diagram example with a qualifier box attached to the association end (e.g., Bank [account_no] - Account)",
+          "weight": 1.0,
+          "category": "uml_diagram",
+          "required_keyword_groups": [
+            ["[", "qualifier", "account_no", "accountnumber", "sq. box", "square box", "qualifier_boxes"]
+          ],
+          "partial": [{"id": "partial_1a_qual_ex", "when": "Draws qualifier box on a class end without domain attributes/0..1", "marks": 0.5}]
+        }
+      ]
+    },
+    {
+      "question_no": "1b",
+      "part": "PART-A",
+      "max_marks": 5.0,
+      "type": "hybrid",
+      "eval_mode": "hybrid",
+      "topic": "Importance of Guard Condition in State Diagram with example",
+      "aliases": ["1b", "b)", "1)b", "2b)", "guard condition"],
+      "correct_model_answer": "Explanation (3M): A guard condition is a Boolean expression enclosed in square brackets [condition] that must be true for a transition to occur; it is checked only once at the time the event occurs (unlike change events). Diagram (2M): Valid guarded state transition example (e.g., Traffic intersection North/South/East/West states with timeout [no cars in ...]).",
+      "rubric_points": [
+        {
+          "id": "rp_1b_1",
+          "description": "Explanation: Boolean expression in square brackets that must be true for transition; checked only once at event time (3 marks).",
+          "marks": 3.0
+        },
+        {
+          "id": "rp_1b_2",
+          "description": "State diagram example illustrating guarded transitions (e.g., traffic light / AC states with bracketed guard conditions) (2 marks).",
+          "marks": 2.0
+        }
+      ],
+      "predicates": [
+        {
+          "id": "P_1b_def",
+          "description": "Defines guard condition as a Boolean expression in square brackets required for a transition to fire",
+          "weight": 1.5,
+          "category": "conceptual_definition",
+          "required_keyword_groups": [
+            ["boolean"],
+            ["square bracket", "[", "true"]
+          ]
+        },
+        {
+          "id": "P_1b_once",
+          "description": "Explains that a guard condition is evaluated/checked only once when the trigger event occurs",
+          "weight": 1.5,
+          "category": "state_machine_semantics",
+          "required_keyword_groups": [
+            ["only once", "checked once", "evaluated once", "once when"]
+          ]
+        },
+        {
+          "id": "P_1b_diagram",
+          "description": "Draws a valid state diagram example showing states, transitions, and bracketed [guard] conditions",
+          "weight": 2.0,
+          "category": "uml_diagram",
+          "required_keyword_groups": [
+            ["[", "guard"],
+            ["state", "transition", "timeout", "traffic", "north", "east"]
+          ]
+        }
+      ]
+    },
+    {
+      "question_no": "2a",
+      "part": "PART-B",
+      "max_marks": 5.0,
+      "type": "hybrid",
+      "eval_mode": "hybrid",
+      "topic": "University Library System Relationships: Book-Author and Book-Page",
+      "aliases": ["2a", "2)a", "book and author", "book and page", "library system"],
+      "correct_model_answer": "a) Book & Author (2.5M): Many-to-Many (M:N) independent association/aggregation (no cascade deletion; Book exists even if Authors are removed). Multiplicities: Book to Author 1..* (1..N), Author to Book 0..* or 1..*. b) Book & Page (2.5M): Composition (strong aggregation with filled diamond and cascade deletion; Page cannot exist without Book). Multiplicities: Book to Page 1..* (1..N), Page to Book 1..1.",
+      "rubric_points": [
+        {
+          "id": "rp_2a_1",
+          "description": "Book & Author: Identifies M:N independent association/aggregation, no cascade deletion, and multiplicities 1..* and */0..*/1..* (2.5 marks).",
+          "marks": 2.5
+        },
+        {
+          "id": "rp_2a_2",
+          "description": "Book & Page: Identifies Composition (filled diamond, cascade deletion / lifetime dependency) and multiplicities 1 to 1..* (2.5 marks).",
+          "marks": 2.5
+        }
+      ],
+      "predicates": [
+        {
+          "id": "P_2a_book_author_type",
+          "description": "Identifies Book and Author as a Many-to-Many (* to 1..* / M:N) independent association (or weak aggregation) with no cascade deletion",
+          "weight": 1.5,
+          "category": "uml_semantics",
+          "required_keyword_groups": [
+            ["many-to-many", "many to many", "m:n", "many to 1..*", "* to 1..*", "1..* to *", "aggregation"],
+            ["independent", "no cascade", "without author", "even if", "survive"]
+          ]
+        },
+        {
+          "id": "P_2a_book_author_mult",
+          "description": "States multiplicities for Book-Author (* or 0..* / 1..* on ends)",
+          "weight": 1.0,
+          "category": "multiplicity",
+          "required_keyword_groups": [
+            ["1..*", "1..n", "0..*", "0..n", "*", "many"]
+          ]
+        },
+        {
+          "id": "P_2a_book_page_type",
+          "description": "Identifies Book and Page as Composition (filled diamond / existential & cascade deletion dependency)",
+          "weight": 1.5,
+          "category": "composition_semantics",
+          "required_keyword_groups": [
+            ["composition", "composite"],
+            ["cascade", "existential", "cannot exist", "dependent", "lifetime", "filled diamond", "strong"]
+          ]
+        },
+        {
+          "id": "P_2a_book_page_mult",
+          "description": "States multiplicities for Book-Page (1 on Book side, 1..* / 0..* / * on Page side)",
+          "weight": 1.0,
+          "category": "multiplicity",
+          "required_keyword_groups": [
+            ["1..*", "1..n", "0..*", "0..n", "*", "many"],
+            ["1..1", "1:1", "1 to ", "to 1", "one book", "exactly one", "1 book", "1 for book", "for book"]
+          ]
+        }
+      ]
+    },
+    {
+      "question_no": "2b",
+      "part": "PART-B",
+      "max_marks": 5.0,
+      "type": "diagram",
+      "eval_mode": "diagram",
+      "diagram_type": "state_machine",
+      "topic": "Smart Security Camera State Diagram (Events, Do-Activities, Effects)",
+      "aliases": ["2b", "2)b", "security camera", "standby", "recording"],
+      "correct_model_answer": "Events (2M): motionDetected, after(30 sec), when(battery < 5%). Do-Activities (2M): do/monitorMotion (in Standby), do/streamVideo (in Recording). Effects/Actions (1M): turnOnLight (Standby->Recording), turnOffLight (Recording->Standby), all annotated cleanly on the SecurityCamera state diagram.",
+      "rubric_points": [
+        {
+          "id": "rp_2b_1",
+          "description": "Events identified and labeled on transitions: motionDetected, after(30 sec), when(battery < 5%) (2 marks).",
+          "marks": 2.0
+        },
+        {
+          "id": "rp_2b_2",
+          "description": "Do-Activities inside states: do/monitorMotion in Standby and do/streamVideo in Recording (2 marks).",
+          "marks": 2.0
+        },
+        {
+          "id": "rp_2b_3",
+          "description": "Transition effects/actions: /turnOnLight and /turnOffLight correctly placed on transitions (1 mark).",
+          "marks": 1.0
+        }
+      ],
+      "predicates": [
+        {
+          "id": "P_2b_events",
+          "description": "Includes triggers motionDetected, after(30 sec), and when(battery < 5%) on transitions",
+          "weight": 2.0,
+          "category": "diagram_transitions"
+        },
+        {
+          "id": "P_2b_do_activities",
+          "description": "Includes do/monitorMotion inside Standby and do/streamVideo inside Recording",
+          "weight": 2.0,
+          "category": "diagram_states"
+        },
+        {
+          "id": "P_2b_effects",
+          "description": "Includes transition effects turnOnLight and turnOffLight (event/action notation)",
+          "weight": 1.0,
+          "category": "diagram_actions"
+        }
+      ]
+    },
+    {
+      "question_no": "2c",
+      "part": "PART-B",
+      "or_group": "partB_choice",
+      "max_marks": 10.0,
+      "type": "hybrid",
+      "eval_mode": "hybrid",
+      "topic": "Multiple Inheritance Types and Elimination Techniques",
+      "aliases": ["2c", "2)c", "multiple inheritance", "disjoint", "overlapping", "nested generalization"],
+      "correct_model_answer": "i. Types of Multiple Inheritance (4M): Disjoint classes (e.g. Employee -> FullTime/PartTime + Manager/IndividualContributor -> FullTimeIndividualContributor) and Overlapping classes (e.g. Vehicle -> LandVehicle/WaterVehicle -> AmphibiousVehicle). ii. Elimination techniques (6M): Delegation using composition of parts, Inherit most important class and delegate rest, Nested generalization.",
+      "rubric_points": [
+        {
+          "id": "rp_2c_1",
+          "description": "Types of multiple inheritance: Disjoint and Overlapping classes with UML examples (4 marks).",
+          "marks": 4.0
+        },
+        {
+          "id": "rp_2c_2",
+          "description": "Techniques to eliminate multiple inheritance: delegation via composition, inherit-and-delegate, nested generalization with examples (6 marks).",
+          "marks": 6.0
+        }
+      ],
+      "predicates": [
+        {
+          "id": "P_2c_types",
+          "description": "Explains Disjoint and Overlapping multiple inheritance with UML examples",
+          "weight": 4.0,
+          "category": "conceptual_definition",
+          "required_keyword_groups": [
+            ["disjoint"],
+            ["overlapping"]
+          ]
+        },
+        {
+          "id": "P_2c_elim",
+          "description": "Illustrates elimination techniques (delegation with composition, inherit primary + delegate, nested generalization)",
+          "weight": 6.0,
+          "category": "uml_modeling",
+          "required_keyword_groups": [
+            ["delegat"],
+            ["composition"],
+            ["nested"]
+          ]
+        }
+      ]
+    },
+    {
+      "question_no": "2d",
+      "part": "PART-B",
+      "or_group": "partB_choice",
+      "max_marks": 10.0,
+      "type": "hybrid",
+      "eval_mode": "hybrid",
+      "code_checker": "oom_2d_coffee",
+      "topic": "State Diagram Event Types and Coffee Machine Event Classification",
+      "aliases": ["2d", "2)d", "signal event", "change event", "time event", "coffee machine"],
+      "correct_model_answer": "i) Event Types (5M): Signal event (explicit one-way transmission, <<signal>> box notation), Change event (Boolean expression continuously tested, when(condition)), Time event (absolute time or elapsed interval, when(date) / after(duration)). ii) Scenario Classification (5M): a=Signal, b=Change, c=Signal, d=Time, e=Time, f=Change.",
+      "rubric_points": [
+        {
+          "id": "rp_2d_1",
+          "description": "Signal event, Change event, and Time event explanations with UML notations and examples (5 marks).",
+          "marks": 5.0
+        },
+        {
+          "id": "rp_2d_2",
+          "description": "Automated coffee machine scenario classification: a=Signal, b=Change, c=Signal, d=Time, e=Time, f=Change (5 marks).",
+          "marks": 5.0
+        }
+      ],
+      "predicates": [
+        {
+          "id": "P_2d_signal",
+          "description": "Explains Signal event as one-way message transmission with <<signal>> stereotype box notation",
+          "weight": 1.5,
+          "category": "event_types",
+          "required_keyword_groups": [
+            ["one-way", "one way", "explicit", "one device to another", "one object to another", "sending or receiving"],
+            ["signal"]
+          ]
+        },
+        {
+          "id": "P_2d_change",
+          "description": "Explains Change event as continuously evaluated boolean condition with when(condition) notation",
+          "weight": 1.75,
+          "category": "event_types",
+          "required_keyword_groups": [
+            ["boolean", "condition", "true"],
+            ["continual", "continuous", "when("]
+          ]
+        },
+        {
+          "id": "P_2d_time_def",
+          "description": "Explains Time event (absolute time or elapsed interval) with a time-based example",
+          "weight": 1.0,
+          "category": "event_types",
+          "required_keyword_groups": [
+            ["absolute", "interval", "elapsed", "duration", "particular time", "time event", "date"]
+          ]
+        },
+        {
+          "id": "P_2d_time_notation",
+          "description": "Uses valid UML Time event syntax: after(interval) or when(date/time)",
+          "weight": 0.75,
+          "category": "uml_notation",
+          "required_keyword_groups": [
+            ["after", "when("]
+          ]
+        },
+        {
+          "id": "P_2d_scenarios_ac",
+          "description": "Classifies coffee machine scenarios a, b, c accurately (a: Signal event, b: Change event, c: Signal event)",
+          "weight": 2.5,
+          "category": "event_classification",
+          "required_keyword_groups": [
+            ["signal"],
+            ["change"]
+          ]
+        },
+        {
+          "id": "P_2d_scenarios_df",
+          "description": "Classifies coffee machine scenarios d, e, f accurately (d: Time event, e: Time event [at 11:00 PM IS Time event], f: Change event)",
+          "weight": 2.5,
+          "category": "event_classification",
+          "required_keyword_groups": [
+            ["time"],
+            ["change"]
+          ]
+        }
+      ]
+    },
+    {
+      "question_no": "3a",
+      "part": "PART-C",
+      "or_group": "partC_choice",
+      "max_marks": 10.0,
+      "type": "diagram",
+      "eval_mode": "diagram",
+      "diagram_type": "state_machine",
+      "topic": "Automated ATM Machine Cash Withdrawal State Diagram",
+      "aliases": ["3a", "3)a", "atm", "dispensing", "verify balance"],
+      "correct_model_answer": "States: Initial -> Idle (do: displayWelcome()) -> Enter Amount (do: getAmount()) -> Verify Balance -> Rejected ([balance < requested]) OR Dispensing ([balance >= requested], entry: open_shutter(), do: count_cash()) -> Complete Transaction / Receipt Printed -> Final State.",
+      "rubric_points": [
+        {
+          "id": "rp_3a_1",
+          "description": "States including Idle, Enter Amount, Verify Balance, Rejected, Dispensing, Receipt Printed / Complete Transaction (4 marks).",
+          "marks": 4.0
+        },
+        {
+          "id": "rp_3a_2",
+          "description": "Guards [balance < requested] / [balance >= requested], entry: open_shutter(), do: count_cash(), and Cash Taken trigger (6 marks).",
+          "marks": 6.0
+        }
+      ],
+      "predicates": [
+        {
+          "id": "P_3a_states",
+          "description": "Contains ATM states Idle, Enter Amount, Verify Balance, Rejected, Dispensing, Receipt Printed/Complete",
+          "weight": 4.0,
+          "category": "diagram_states"
+        },
+        {
+          "id": "P_3a_logic",
+          "description": "Shows balance guards, entry: open_shutter(), do: count_cash(), and Cash Taken transition",
+          "weight": 6.0,
+          "category": "diagram_transitions"
+        }
+      ]
+    },
+    {
+      "question_no": "3b",
+      "part": "PART-C",
+      "or_group": "partC_choice",
+      "max_marks": 10.0,
+      "type": "diagram",
+      "eval_mode": "diagram",
+      "diagram_type": "uml_class_diagram",
+      "topic": "Vehicles Multiple Inheritance and Elimination Class Diagrams",
+      "aliases": ["3b", "3)b", "icevehicle", "evvehicle", "hev", "phev"],
+      "correct_model_answer": "i) Multiple inheritance (5M): Abstract Vehicle -> ICEVehicle + EVVehicle -> GasCar, HEV (inherits from both), BEV; PHEV inherits from HEV. ii) Eliminating multiple inheritance (5M): Composition with ICEngine & ElectricDrive (or Nested Generalization) with explanation.",
+      "rubric_points": [
+        {
+          "id": "rp_3b_1",
+          "description": "Class diagram with multiple inheritance for Vehicle, ICEVehicle, EVVehicle, GasCar, HEV, BEV, PHEV (5 marks).",
+          "marks": 5.0
+        },
+        {
+          "id": "rp_3b_2",
+          "description": "Revised diagram eliminating multiple inheritance using composition/delegation or nested generalization + explanation (5 marks).",
+          "marks": 5.0
+        }
+      ],
+      "predicates": [
+        {
+          "id": "P_3b_multi",
+          "description": "Models Vehicle hierarchy with HEV inheriting from ICEVehicle & EVVehicle and PHEV extending HEV",
+          "weight": 5.0,
+          "category": "inheritance"
+        },
+        {
+          "id": "P_3b_elim",
+          "description": "Revises model cleanly via composition/delegation or nested generalization with explanation",
+          "weight": 5.0,
+          "category": "uml_modeling"
+        }
+      ]
+    },
+    {
+      "question_no": "4a",
+      "part": "PART-C",
+      "or_group": "partC_choice",
+      "max_marks": 10.0,
+      "type": "diagram",
+      "eval_mode": "diagram",
+      "diagram_type": "state_machine",
+      "topic": "Telephone Line State Transition Diagram",
+      "aliases": ["4a", "4)a", "telephone line", "phonecall", "dial tone", "dialtone"],
+      "correct_model_answer": "States: Idle (initial), Dial tone, Time-out, Dialing, Recorded message, Connecting, Busy tone / Fast busy tone, Ringing / Routing, Connected, Disconnected. Transitions: off-hook, digit(n) self-loop, time-out, invalid number, valid number, number busy/trunk busy, routed, called phone answers, called phone hangs up, on-hook back to Idle.",
+      "rubric_points": [
+        {
+          "id": "rp_4a_1",
+          "description": "Initial Idle state, Dial tone, Dialing, and Time-out / Recorded message error handling loops (4 marks).",
+          "marks": 4.0
+        },
+        {
+          "id": "rp_4a_2",
+          "description": "Connecting, Busy tone, Ringing/Routing, Connected, and Disconnected states with trigger events and on-hook return to Idle (6 marks).",
+          "marks": 6.0
+        }
+      ],
+      "predicates": [
+        {
+          "id": "P_4a_states",
+          "description": "Includes core states: Idle, Dial tone, Dialing, Time-out, Recorded message, Connecting, Ringing/Routing, Connected, Disconnected",
+          "weight": 4.0,
+          "category": "diagram_states"
+        },
+        {
+          "id": "P_4a_transitions",
+          "description": "Labels transition events accurately: off-hook, digit(n), time-out, invalid/valid number, answers, hangs up, on-hook",
+          "weight": 4.0,
+          "category": "diagram_transitions"
+        },
+        {
+          "id": "P_4a_exception_paths",
+          "description": "Handles busy/timeout/invalid paths (Busy tone, Recorded message, Time-out) returning on-hook to Idle",
+          "weight": 2.0,
+          "category": "diagram_robustness"
+        }
+      ]
+    },
+    {
+      "question_no": "4b",
+      "part": "PART-C",
+      "or_group": "partC_choice",
+      "max_marks": 10.0,
+      "type": "diagram",
+      "eval_mode": "diagram",
+      "diagram_type": "uml_class_diagram",
+      "topic": "University Course Management System Advanced Class Diagram",
+      "aliases": ["4b", "4)b", "university course management", "department", "courses", "sections", "enrollment"],
+      "correct_model_answer": "1) Department 1 ◆-- 0..* Course (composition, offers). 2) Course 1 ◆-- 0..* Section (composition, has). 3) Professor 0..* -- 0..* Section (teaches) with association class SectionTeaching/Assigned (assignedDate, role). 4) Student 0..* -- 0..* Section (enrolls) with association class Enrollment/Enroll (enrollmentDate, grade). 5) <<abstract>> User (username, password, login()) generalized by Student and Professor.",
+      "rubric_points": [
+        {
+          "id": "rp_4b_1",
+          "description": "Department-Course and Course-Section composition relationships (filled diamonds) with 1 to 0..*/1..* multiplicities (3 marks).",
+          "marks": 3.0
+        },
+        {
+          "id": "rp_4b_2",
+          "description": "Abstract User superclass with username, password, login() generalized by Student and Professor subclasses (2.5 marks).",
+          "marks": 2.5
+        },
+        {
+          "id": "rp_4b_3",
+          "description": "Association classes: Enrollment (enrollmentDate, grade) between Student & Section, and SectionTeaching/Assigned (assignedDate, role) between Professor & Section (3 marks).",
+          "marks": 3.0
+        },
+        {
+          "id": "rp_4b_4",
+          "description": "Appropriate multiplicities (1, 0..*, 1..*, *) and clear class attributes/methods (1.5 marks).",
+          "marks": 1.5
+        }
+      ],
+      "predicates": [
+        {
+          "id": "P_4b_composition",
+          "description": "Models Department-Course and Course-Section with composition (filled diamond) and appropriate multiplicities",
+          "weight": 3.0,
+          "category": "composition"
+        },
+        {
+          "id": "P_4b_inheritance",
+          "description": "Models User superclass (username, password, login()) generalized by Student and Professor",
+          "weight": 2.5,
+          "category": "inheritance"
+        },
+        {
+          "id": "P_4b_assoc_classes",
+          "description": "Includes Enrollment (grade, enrollmentDate) and SectionTeaching/Assigned (assignedDate, role) association classes via dashed lines",
+          "weight": 3.0,
+          "category": "associations"
+        },
+        {
+          "id": "P_4b_multiplicities",
+          "description": "Includes valid multiplicities (1, *, 0..*, 1..*) and attributes/operations across classes",
+          "weight": 1.5,
+          "category": "multiplicity"
+        }
+      ]
+    }
+  ]
+}

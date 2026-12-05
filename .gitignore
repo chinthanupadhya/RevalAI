@@ -1,0 +1,27 @@
+# Environment files with sensitive credentials
+.env
+.env.local
+.env.*.local
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Large model checkpoints (>1GB)
+models/checkpoints/
+
+# Operating System files
+.DS_Store
+Thumbs.db
+
+# Virtual environments
+.venv/
+venv/
+env/
+storage/
+runs/
+
+# Distribution / Archives
+*.zip
+*.tar.gz

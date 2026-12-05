@@ -1,0 +1,1 @@
+{"content": "BLOCK | label=4b | diagram=yes | cont=no | Department, offers, Course, Students, grade, enrollmentdate, login, Professor, p_name, p_id, p_dept, teach()", "usage": {"prompt_tokens": 25807, "completion_tokens": 42, "cached_tokens": 0}}

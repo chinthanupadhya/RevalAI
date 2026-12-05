@@ -1,0 +1,14 @@
+{
+  "seed": 42,
+  "subject": "oom",
+  "note": "5 unique OOM scripts currently available; expand dev/holdout when more scripts are added.",
+  "dev": [
+    "sub_verify_dhanyasri",
+    "sub_verify_namit",
+    "sub_verify_pranav",
+    "sub_verify_sreekar"
+  ],
+  "holdout": [
+    "sub_verify_navya"
+  ]
+}

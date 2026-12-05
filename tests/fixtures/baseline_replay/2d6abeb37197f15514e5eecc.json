@@ -1,0 +1,1 @@
+{"content": "FOUND: yes  \nVERBATIM_TEXT:  \n```\n2a)  \nBank  \nbankname:string  accountno  \nbaddr:string  1 has  0..*  \ngiveLoan()  \nreceiveLoan()  \n\nCustomer  \ncname:string  \ncid:int  \nacno:int  \ndeposit()  \n```  \nDRAWN_DIAGRAMS:  \nnone", "usage": {"prompt_tokens": 25836, "completion_tokens": 72, "cached_tokens": 0}}

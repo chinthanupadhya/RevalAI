@@ -1,0 +1,1 @@
+{"content": "BLOCK | label=2a | diagram=yes | cont=no | Book, Author, many to 1, relationship, writes, contain, Page  \nBLOCK | label=2b | diagram=no | cont=no | Author can write multiple books, hence 1, association label", "usage": {"prompt_tokens": 25807, "completion_tokens": 55, "cached_tokens": 0}}
