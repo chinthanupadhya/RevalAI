@@ -2,10 +2,11 @@
 import json
 from pathlib import Path
 from typing import List, Dict, Any
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from backend.app.config import RUBRICS_DIR
+from backend.app.routers.auth import get_current_user
 
-router = APIRouter(prefix="/api/subjects", tags=["Subjects"])
+router = APIRouter(prefix="/api/subjects", tags=["Subjects"], dependencies=[Depends(get_current_user)])
 
 @router.get("", summary="List available subjects")
 def list_subjects():

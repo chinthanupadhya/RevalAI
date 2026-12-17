@@ -11,15 +11,15 @@
         extend: {
           colors: {
             stone: {
-              50: '#FBF9F6',
-              100: '#F4F1EA',
-              150: '#ECE7DD',
-              200: '#E4DEC7',
-              250: '#D8D0BF',
-              300: '#C7BDAA',
+              50: '#FFFFFF',
+              100: '#FAFAFA',
+              150: '#F4F4F5',
+              200: '#F4F4F5',
+              250: '#D4D4D8',
+              300: '#D4D4D8',
               700: '#4A453E',
               800: '#2F2B26',
-              900: '#1C1917'
+              900: '#18181B'
             },
             brand: {
               50: '#EEF2FF',
@@ -36,59 +36,53 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-canvas: #EDE8E0;
-      --bg-surface: #F8F6F1;
-      --bg-well: #E6E1D6;
-      --border-subtle: #D8D1C2;
-      --border-hover: #C5BDAC;
-      --text-primary: #1C1917;
-      --text-secondary: #57534E;
-      --text-muted: #78716C;
+      --bg-canvas: #F4F4F5;
+      --bg-surface: #FFFFFF;
+      --bg-well: #F4F4F5;
+      --border-subtle: #E4E4E7;
+      --border-hover: #D4D4D8;
+      --text-primary: #18181B;
+      --text-secondary: #52525B;
+      --text-muted: #71717A;
     }
 
     body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #EDE8E0;
-      color: #1C1917;
-      background-image: radial-gradient(#D5CEBF 0.85px, transparent 0.85px);
-      background-size: 24px 24px;
+      font-family: 'Inter', 'Plus Jakarta Sans', sans-serif;
+      background-color: #F4F4F5;
+      color: #18181B;
     }
 
     code, pre, .font-mono {
       font-family: 'Fira Code', monospace;
     }
 
-    /* Restrained warm scrollbar */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #E6E1D6; }
-    ::-webkit-scrollbar-thumb { background: #C7BDAA; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #A89F8D; }
+    /* Restrained neutral scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F4F4F5; }
+    ::-webkit-scrollbar-thumb { background: #D4D4D8; border-radius: 9999px; border: 2px solid #F4F4F5; }
+    ::-webkit-scrollbar-thumb:hover { background: #A1A1AA; }
 
-    /* Tactile warm surface cards */
+    /* Clean flat surface cards */
     .surface-card {
-      background: #F8F6F1;
-      border: 1px solid #D8D1C2;
-      box-shadow: 
-        0 1px 3px 0 rgba(44, 40, 35, 0.04),
-        0 4px 12px -2px rgba(44, 40, 35, 0.03);
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      background: #FFFFFF;
+      border: 1px solid #E4E4E7;
+      box-shadow: 0 1px 2px 0 rgba(24, 24, 27, 0.04);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .surface-card-interactive:hover {
-      border-color: #C5BDAC;
-      box-shadow: 
-        0 4px 16px -3px rgba(44, 40, 35, 0.07),
-        0 2px 6px -1px rgba(44, 40, 35, 0.04);
+      border-color: #D4D4D8;
+      box-shadow: 0 4px 16px -4px rgba(24, 24, 27, 0.10), 0 2px 6px -2px rgba(24, 24, 27, 0.05);
     }
 
-    /* Recessed warm wells for inputs and code blocks */
+    /* Recessed neutral wells for inputs and code blocks */
     .inset-well {
-      background: #EAE5DB;
-      border: 1px solid #D5CEBF;
-      box-shadow: inset 0 1px 2px rgba(44, 40, 35, 0.03);
+      background: #F4F4F5;
+      border: 1px solid #E4E4E7;
+      box-shadow: inset 0 1px 2px rgba(24, 24, 27, 0.03);
     }
 
     /* Primary Button */
@@ -116,6 +110,94 @@
       background: linear-gradient(180deg, #166534 0%, #14532D 100%);
     }
 
+    /* Student role: hide all teacher-only controls (transparency read-only view) */
+    body.role-student .teacher-only { display: none !important; }
+    /* Staff role: hide student-only nav (teachers don't enter the student dashboard) */
+    body:not(.role-student) .student-only { display: none !important; }
+
+    /* Tabular numerals so marks/metrics align in columns */
+    #metricOrig, #metricSugg, #metricDiff, #metricFinal, .tnum { font-variant-numeric: tabular-nums; }
+    td, .font-mono { font-variant-numeric: tabular-nums; }
+
+    /* Consistent, visible focus rings (keyboard users) */
+    :focus-visible { outline: 2px solid #6366F1; outline-offset: 2px; border-radius: 4px; }
+    html.dark :focus-visible { outline-color: #818CF8; }
+
+    /* ===== Dark mode (html.dark) — zinc palette overrides for the arbitrary-value
+       Tailwind classes. Only applies in dark mode; light mode untouched.
+       Script-page <img> elements intentionally unaffected (paper stays white). */
+    html.dark body { background-color: #09090B !important; background-image: none !important; color: #FAFAFA !important; }
+    html.dark .surface-card { background-color: #18181B !important; border-color: #27272A !important; color: #FAFAFA !important; }
+    html.dark .inset-well { background-color: #101012 !important; border-color: #27272A !important; color: #E4E4E7 !important; }
+    html.dark .bg-\[\#FAFAFA\] { background-color: #09090B !important; }
+    html.dark .bg-\[\#FFFFFF\] { background-color: #18181B !important; }
+    html.dark .bg-\[\#F4F4F5\] { background-color: #27272A !important; }
+    html.dark .bg-\[\#E4E4E7\] { background-color: #3F3F46 !important; }
+    html.dark .bg-\[\#EEF2FF\] { background-color: #1E1B4B !important; }
+    html.dark .bg-\[\#ECFDF5\] { background-color: #052E22 !important; }
+    html.dark .bg-\[\#FEF2F2\] { background-color: #2A0E14 !important; }
+    html.dark .bg-\[\#FFF9EB\] { background-color: #29200A !important; }
+    html.dark .bg-\[\#FFFBEB\] { background-color: #29200A !important; }
+    html.dark .bg-\[\#FFF1F2\] { background-color: #2A0E14 !important; }
+    html.dark .bg-\[\#FFF9F3\] { background-color: #201E1C !important; }
+    html.dark .bg-\[\#F0FDF4\] { background-color: #052E22 !important; }
+    html.dark .bg-\[\#18181B\] { background-color: #FAFAFA !important; color: #18181B !important; }
+    html.dark .text-\[\#18181B\] { color: #FAFAFA !important; }
+    html.dark .text-\[\#71717A\] { color: #A1A1AA !important; }
+    html.dark .text-\[\#52525B\] { color: #D4D4D8 !important; }
+    html.dark .text-\[\#3F3F46\] { color: #E4E4E7 !important; }
+    html.dark .text-\[\#991B1B\] { color: #FCA5A5 !important; }
+    html.dark .text-\[\#166534\] { color: #34D399 !important; }
+    html.dark .text-\[\#92400E\] { color: #FCD34D !important; }
+    html.dark .text-\[\#4338CA\] { color: #A5B4FC !important; }
+    html.dark .text-\[\#9A3412\] { color: #FDBA74 !important; }
+    html.dark .border-\[\#E4E4E7\] { border-color: #27272A !important; }
+    html.dark .border-\[\#D4D4D8\] { border-color: #3F3F46 !important; }
+    html.dark .border-\[\#C7D2FE\] { border-color: #4338CA !important; }
+    html.dark .border-\[\#A7F3D0\] { border-color: #065F46 !important; }
+    html.dark .border-\[\#FECACA\] { border-color: #7F1D1D !important; }
+    html.dark .border-\[\#FDE68A\] { border-color: #92400E !important; }
+    html.dark .border-\[\#FED7AA\] { border-color: #9A3412 !important; }
+    html.dark .divide-\[\#E4E4E7\] > :not([hidden]) ~ :not([hidden]) { border-color: #27272A !important; }
+    html.dark input, html.dark select, html.dark textarea { background-color: #18181B !important; color: #FAFAFA !important; border-color: #27272A !important; }
+    html.dark ::-webkit-scrollbar-track { background: #18181B !important; }
+    html.dark ::-webkit-scrollbar-thumb { background: #3F3F46 !important; border-color: #18181B !important; }
+
+    /* ===== AdminCN-style sidebar shell ===== */
+    :root { --sidebar-w: 260px; }
+    #sidebar {
+      position: fixed; top: 0; left: 0; bottom: 0; width: var(--sidebar-w); z-index: 41;
+      display: flex; flex-direction: column; background: #FFFFFF; border-right: 1px solid #E4E4E7;
+      transition: width 0.22s ease, transform 0.22s ease;
+    }
+    #sidebar .sidebar-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px;
+      border-radius: 10px; font-size: 13px; font-weight: 600; color: #3F3F46;
+      transition: background 0.15s ease, color 0.15s ease; cursor: pointer; text-align: left;
+    }
+    .nav-item:hover { background: #F4F4F5; color: #18181B; }
+    .nav-item.active { background: #18181B; color: #FFFFFF; }
+    .nav-item.active:hover { background: #27272A; }
+    .nav-icon { width: 18px; height: 18px; flex-shrink: 0; }
+    html.dark #sidebar { background: #09090B; border-right-color: #27272A; }
+    html.dark .nav-item { color: #D4D4D8; }
+    html.dark .nav-item:hover { background: #27272A; color: #FAFAFA; }
+    html.dark .nav-item.active { background: #FAFAFA; color: #18181B; }
+    html.dark .nav-item.active:hover { background: #E4E4E7; }
+    @media (min-width: 1024px) {
+      body { padding-left: var(--sidebar-w); transition: padding-left 0.22s ease; }
+      body.sidebar-collapsed { --sidebar-w: 76px; }
+      body.sidebar-collapsed #sidebar .sidebar-label { display: none; }
+      body.sidebar-collapsed #sidebar .nav-item { justify-content: center; padding-left: 0; padding-right: 0; }
+      body.sidebar-collapsed #sidebar .nav-item .ml-auto { display: none; }
+    }
+    @media (max-width: 1023px) {
+      #sidebar { transform: translateX(-105%); width: 260px !important; }
+      body.sidebar-open #sidebar { transform: translateX(0); }
+      body.sidebar-open #sidebarOverlay { display: block; }
+    }
+
     /* Print styles for audit certificate export */
     @media print {
       body { background: white !important; background-image: none !important; color: black !important; }
@@ -127,61 +209,160 @@
 </head>
 <body class="min-h-screen selection:bg-indigo-100 selection:text-indigo-900 flex flex-col justify-between antialiased">
 
-  <!-- ========================================================================= -->
-  <!-- Top Navigation Header                                                     -->
-  <!-- ========================================================================= -->
-  <header class="border-b border-[#D8D1C2] bg-[#F8F6F1]/92 backdrop-blur-xl sticky top-0 z-40 shadow-xs">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      
-      <!-- Brand Identity -->
-      <div class="flex items-center space-x-3.5">
-        <div class="relative group cursor-pointer" onclick="resetToUpload()" title="Return to Upload Workspace">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-indigo-900 flex items-center justify-center shadow-[0_2px_8px_rgba(79,70,229,0.28),inset_0_1px_0_rgba(255,255,255,0.25)] transition-all duration-200 group-hover:scale-105 group-hover:shadow-[0_4px_12px_rgba(79,70,229,0.35)]">
-            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <!-- Evaluation Document Glyph -->
-              <path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H13l6 6v11.5a2.5 2.5 0 0 1-2.5 2.5H6.5A2.5 2.5 0 0 1 4 19.5V4.5z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="opacity-50"/>
-              <!-- Fold -->
-              <path d="M13 2v6h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="opacity-50"/>
-              <!-- Precision Audit Check -->
-              <path d="M8 13.5l2.5 2.5L16 10" stroke="#FDE047" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-              <!-- 4-point AI Star -->
-              <path d="M18.5 2.5l.4 1.1 1.1.4-1.1.4-.4 1.1-.4-1.1-1.1-.4 1.1-.4.4-1.1z" fill="#FFFFFF"/>
-            </svg>
-          </div>
-          <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 border-2 border-[#F8F6F1] rounded-full shadow-xs"></span>
+  <!-- ===== Login Gate (shown until authenticated) ===== -->
+  <div id="loginGate" class="fixed inset-0 z-[60] bg-[#09090B] flex items-center justify-center p-4">
+    <div class="w-full max-w-md">
+      <div class="flex items-center gap-3 mb-6 justify-center">
+        <div class="w-11 h-11 rounded-xl bg-indigo-600 flex items-center justify-center shadow">
+          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H13l6 6v11.5a2.5 2.5 0 0 1-2.5 2.5H6.5A2.5 2.5 0 0 1 4 19.5V4.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" class="opacity-60"/><path d="M8 13.5l2.5 2.5L16 10" stroke="#FDE047" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </div>
-
         <div>
-          <div class="flex items-center gap-2.5">
-            <h1 class="text-base sm:text-lg font-bold tracking-tight text-[#1C1917] flex items-center gap-1">
-              <span>Reval<span class="text-indigo-600 font-extrabold">AI</span></span>
-            </h1>
-            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#EAE5DB] text-[#44403C] border border-[#D5CEBF] font-semibold tracking-tight">
-              CIE Audit
-            </span>
-          </div>
-          <p class="text-xs text-[#78716C] hidden sm:block font-medium">
-            Automated Answer Script Re-Evaluation & Discrepancy Auditing System
-          </p>
+          <p class="text-lg font-extrabold text-white tracking-tight">Reval<span class="text-indigo-400">AI</span></p>
+          <p class="text-[11px] text-zinc-400 font-medium -mt-0.5">CIE Audit · Answer Script Re-Evaluation</p>
         </div>
       </div>
 
-      <!-- Engine Telemetry & Controls -->
-      <div class="flex items-center space-x-2.5">
-        <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#EAE5DB] border border-[#D5CEBF] text-xs text-[#57534E]">
-          <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
-          <span class="font-medium text-[#44403C]">VLM Scribe & Benchmark Rubrics</span>
+      <div class="bg-[#18181B] border border-[#27272A] rounded-2xl p-6 shadow-2xl">
+        <div class="inline-flex p-1 rounded-xl bg-[#27272A] border border-[#3F3F46] mb-5 w-full" role="tablist" aria-label="Sign in type">
+          <button id="loginTabStaff" onclick="setLoginTab('staff')" class="flex-1 px-3 py-2 rounded-lg text-xs font-semibold bg-white text-zinc-900 transition cursor-pointer">👩‍🏫 Staff</button>
+          <button id="loginTabStudent" onclick="setLoginTab('student')" class="flex-1 px-3 py-2 rounded-lg text-xs font-semibold text-zinc-400 hover:text-zinc-100 transition cursor-pointer">🎓 Student</button>
         </div>
 
-        <button onclick="resetToUpload()" id="navNewSubBtn" class="hidden px-3.5 py-1.5 rounded-lg bg-[#EAE5DB] hover:bg-[#E3DDD1] text-[#292524] border border-[#D5CEBF] text-xs font-semibold transition flex items-center gap-1.5 shadow-xs active:scale-95 cursor-pointer">
-          <svg class="w-3.5 h-3.5 text-[#57534E]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-          <span>New Submission</span>
-        </button>
+        <div id="loginStaffForm" class="space-y-3">
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5" for="loginEmail">Email</label>
+            <input id="loginEmail" type="email" autocomplete="username" placeholder="you@college.edu" class="w-full bg-[#09090B] border border-[#27272A] rounded-lg px-3.5 py-2.5 text-sm text-zinc-50 placeholder-zinc-600 focus:border-indigo-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5" for="loginPassword">Password</label>
+            <input id="loginPassword" type="password" autocomplete="current-password" placeholder="••••••••" class="w-full bg-[#09090B] border border-[#27272A] rounded-lg px-3.5 py-2.5 text-sm text-zinc-50 placeholder-zinc-600 focus:border-indigo-500 focus:outline-none">
+          </div>
+          <button onclick="doStaffLogin()" class="w-full py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition active:scale-[.99] cursor-pointer">Sign in</button>
+          <p id="loginStaffError" class="hidden text-xs text-rose-400 font-medium"></p>
+        </div>
 
-        <a href="/docs" target="_blank" class="px-3.5 py-1.5 rounded-lg bg-[#EAE5DB] hover:bg-[#E3DDD1] border border-[#D5CEBF] text-[#292524] hover:text-indigo-700 text-xs font-semibold transition flex items-center gap-1.5 shadow-xs active:scale-95">
-          <span>API Docs</span>
-          <svg class="w-3.5 h-3.5 text-[#78716C]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-        </a>
+        <div id="loginStudentForm" class="space-y-3 hidden">
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5" for="otpUsn">University Seat Number (USN)</label>
+            <input id="otpUsn" type="text" placeholder="e.g. 1BF24CS188" class="w-full bg-[#09090B] border border-[#27272A] rounded-lg px-3.5 py-2.5 text-sm font-mono font-semibold text-zinc-50 placeholder-zinc-600 focus:border-indigo-500 focus:outline-none uppercase">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5" for="studentPassword">Password</label>
+            <input id="studentPassword" type="password" autocomplete="current-password" placeholder="••••••••" class="w-full bg-[#09090B] border border-[#27272A] rounded-lg px-3.5 py-2.5 text-sm text-zinc-50 placeholder-zinc-600 focus:border-indigo-500 focus:outline-none">
+          </div>
+          <button id="studentPasswordBtn" onclick="doStudentPasswordLogin()" class="w-full py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition active:scale-[.99] cursor-pointer">Sign in</button>
+          <button onclick="toggleOtpAlt()" class="w-full text-center text-[11px] text-zinc-400 hover:text-zinc-200 underline underline-offset-2 cursor-pointer">Forgot password? Use an emailed/SMS code instead</button>
+          <div id="otpAlt" class="hidden space-y-3 pt-1">
+            <div id="otpCodeRow" class="hidden">
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5" for="otpCode">6-digit code sent to you</label>
+              <input id="otpCode" type="text" inputmode="numeric" maxlength="6" placeholder="123456" class="w-full bg-[#09090B] border border-[#27272A] rounded-lg px-3.5 py-2.5 text-sm font-mono font-bold tracking-[0.3em] text-zinc-50 placeholder-zinc-600 focus:border-indigo-500 focus:outline-none">
+            </div>
+            <button id="otpRequestBtn" onclick="requestOtp()" class="w-full py-2.5 rounded-lg bg-[#27272A] hover:bg-[#3F3F46] border border-[#3F3F46] text-white text-sm font-semibold transition active:scale-[.99] cursor-pointer">Send me a code</button>
+            <button id="otpVerifyBtn" onclick="verifyOtp()" class="hidden w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition active:scale-[.99] cursor-pointer">Verify &amp; sign in</button>
+          </div>
+          <p id="loginStudentError" class="hidden text-xs text-rose-400 font-medium"></p>
+          <p class="text-[11px] text-zinc-500">Sign in with your USN and password to see your approved results.</p>
+        </div>
+      </div>
+      <p class="text-center text-[11px] text-zinc-600 mt-4">Department-wide CIE re-evaluation · Only approved results are visible to students.</p>
+    </div>
+  </div>
+
+
+  <!-- ===== AdminCN-style Sidebar (left rail) ===== -->
+  <div id="sidebarOverlay" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-30 hidden lg:hidden" onclick="closeMobileSidebar()"></div>
+  <aside id="sidebar" aria-label="Primary">
+    <div class="flex items-center gap-3 px-5 h-16 border-b border-[#E4E4E7] shrink-0">
+      <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center shadow-xs shrink-0 cursor-pointer" onclick="resetToUpload()" title="RevalAI home">
+        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H13l6 6v11.5a2.5 2.5 0 0 1-2.5 2.5H6.5A2.5 2.5 0 0 1 4 19.5V4.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" class="opacity-60"/><path d="M8 13.5l2.5 2.5L16 10" stroke="#FDE047" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="sidebar-label min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="font-extrabold tracking-tight text-[#18181B] text-[15px]">Reval<span class="text-indigo-600">AI</span></span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#F4F4F5] text-[#52525B] border border-[#E4E4E7] font-semibold">CIE Audit</span>
+        </div>
+        <p class="text-[11px] text-[#71717A] font-medium truncate">Answer Script Re-Evaluation</p>
+      </div>
+    </div>
+
+    <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-6">
+      <div class="teacher-only">
+        <p class="sidebar-label px-2.5 mb-2 text-[10px] font-bold uppercase tracking-[0.12em] text-[#A1A1AA]">Teacher</p>
+        <div class="space-y-1">
+          <button data-nav="upload" onclick="navToTeacher('upload')" class="nav-item">
+            <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            <span class="sidebar-label">New Evaluation</span>
+          </button>
+          <button data-nav="library" onclick="navToTeacher('library')" class="nav-item">
+            <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 9h16M4 15h16"/></svg>
+            <span class="sidebar-label">Saved Papers &amp; Analytics</span>
+            <span id="navPendingBadge" class="sidebar-label ml-auto hidden px-1.5 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-bold">0</span>
+          </button>
+          <button data-nav="flags" onclick="navToFlags()" class="nav-item">
+            <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-4a4 4 0 014-4h5a4 4 0 014 4v4M17 8l4 3-4 3M9 21h6M4 3h16"/></svg>
+            <span class="sidebar-label">Re-check Queue</span>
+            <span id="navFlagsBadge" class="sidebar-label ml-auto hidden px-1.5 py-0.5 rounded-md bg-rose-500 text-white text-[10px] font-bold">0</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="student-only">
+        <p class="sidebar-label px-2.5 mb-2 text-[10px] font-bold uppercase tracking-[0.12em] text-[#A1A1AA]">Student</p>
+        <div class="space-y-1">
+          <button data-nav="student" onclick="setRole('student')" class="nav-item">
+            <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0v6m-7-3.5c0 1.93 3.13 3.5 7 3.5s7-1.57 7-3.5"/></svg>
+            <span class="sidebar-label">My Results</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="px-3 py-3 border-t border-[#E4E4E7] shrink-0">
+      <a href="/docs" target="_blank" class="sidebar-label flex items-center gap-2 text-xs font-medium text-[#71717A] hover:text-indigo-700 transition px-2.5 py-1.5 rounded-lg hover:bg-[#F4F4F5]">
+        API Documentation
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+      </a>
+      <p class="sidebar-label px-2.5 pt-1 text-[10px] text-[#A1A1AA] font-medium">VLM Scribe &amp; Benchmark Rubrics</p>
+    </div>
+  </aside>
+
+
+  <!-- ========================================================================= -->
+  <!-- Top Navigation Header                                                     -->
+  <!-- ========================================================================= -->
+  <header class="border-b border-[#E4E4E7] bg-[#FAFAFA]/92 dark:bg-[#09090B]/92 backdrop-blur-xl sticky top-0 z-40 shadow-xs" style="background-color: var(--topbar-bg, transparent)">
+    <div class="px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+
+      <!-- Sidebar toggle + Breadcrumb -->
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="sidebarToggleBtn" onclick="toggleSidebar()" title="Toggle sidebar" aria-label="Toggle sidebar" class="p-2 rounded-lg bg-[#F4F4F5] hover:bg-[#E4E4E7] border border-[#E4E4E7] text-[#3F3F46] transition active:scale-95 cursor-pointer shrink-0">
+          <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <nav id="breadcrumb" aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs font-medium min-w-0">
+          <span id="breadcrumbRoot" class="text-[#71717A]">Teacher</span>
+          <span class="text-[#A1A1AA]">›</span>
+          <span id="breadcrumbCurrent" class="text-[#18181B] font-semibold truncate">New Evaluation</span>
+        </nav>
+      </div>
+
+      <!-- Topbar actions -->
+      <div class="flex items-center space-x-2.5 shrink-0">
+        <button onclick="openPalette()" title="Command palette (Ctrl/Cmd+K)" class="hidden md:flex px-3 py-1.5 rounded-lg bg-[#F4F4F5] hover:bg-[#E4E4E7] border border-[#E4E4E7] text-[#71717A] text-xs font-medium transition items-center gap-2 cursor-pointer">
+          <span>Search actions…</span>
+          <kbd class="px-1.5 py-0.5 rounded bg-white border border-[#E4E4E7] font-mono text-[10px] font-bold text-[#52525B]">⌘K</kbd>
+        </button>
+        <button id="themeToggleBtn" onclick="toggleTheme()" title="Toggle dark mode" class="px-3 py-1.5 rounded-lg bg-[#F4F4F5] hover:bg-[#E4E4E7] border border-[#E4E4E7] text-[#18181B] hover:text-indigo-700 text-xs font-semibold transition flex items-center gap-1.5 shadow-xs active:scale-95 cursor-pointer">
+          <span id="themeToggleIcon">🌙</span><span class="hidden sm:inline" id="themeToggleLabel">Dark</span>
+        </button>
+        <!-- Role Switch: Teacher / Student dashboards -->
+        <div class="inline-flex p-1 rounded-xl bg-[#F4F4F5] border border-[#E4E4E7]" role="tablist" aria-label="Dashboard role">
+          <button id="roleTeacherBtn" onclick="setRole('teacher')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#18181B] text-white shadow-xs transition cursor-pointer">👩‍🏫 Teacher</button>
+          <button id="roleStudentBtn" onclick="setRole('student')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#52525B] hover:text-[#18181B] transition cursor-pointer">🎓 Student</button>
+        </div>
+        <div id="userChip" class="hidden items-center gap-2 pl-1">
+          <span id="userChipLabel" class="hidden lg:block text-xs font-medium text-[#52525B] max-w-[150px] truncate"></span>
+          <button id="logoutBtn" onclick="doLogout()" title="Log out" class="px-2.5 py-1.5 rounded-lg bg-[#F4F4F5] hover:bg-[#FECACA] border border-[#E4E4E7] text-[#52525B] hover:text-rose-700 text-xs font-semibold transition active:scale-95 cursor-pointer">Log out</button>
+        </div>
       </div>
 
     </div>
@@ -193,25 +374,189 @@
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full">
 
     <!-- ======================================================================= -->
+    <!-- Student Dashboard (approved results only — transparency view)           -->
+    <!-- ======================================================================= -->
+    <section id="studentSection" class="hidden space-y-6 mb-8">
+      <div class="surface-card rounded-2xl p-6 sm:p-8">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-[#18181B] tracking-tight">🎓 My Re-Evaluation Results</h2>
+            <p id="studentIdentity" class="text-xs text-[#71717A] mt-1 font-medium">Signed in — your approved results are below.</p>
+          </div>
+          <button onclick="loadStudentPapers()" class="px-3.5 py-2 rounded-lg bg-[#18181B] hover:bg-black text-white text-xs font-semibold active:scale-95 transition">Refresh</button>
+        </div>
+        <div id="studentStats" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mt-5"></div>
+        <div class="mt-5 bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl px-4 py-3 text-[11px] text-[#52525B]">
+          <b class="text-[#18181B]">How this works:</b> your examiner reviews the AI's grading, then <b>approves</b> the final marks. Only approved results appear here — including the full script, benchmark answers, and an explanation of every deduction, so you can see exactly how each mark was awarded.
+        </div>
+        <div id="studentPapers" class="mt-6 space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- 0. Saved Papers & Analytics Library (DB-backed)                         -->
+    <!-- ======================================================================= -->
+    <section id="librarySection" class="hidden space-y-6 mb-8">
+      <div class="surface-card rounded-2xl p-6 sm:p-8">
+        <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-xl font-extrabold text-[#18181B] tracking-tight">Saved Papers &amp; Analytics</h2>
+            <p class="text-xs text-[#71717A] mt-1 font-medium">Every graded paper is stored permanently. Open a paper to view any evaluation version, re-evaluate it, or keep the best result.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="libSearch" type="text" placeholder="Search name / USN / ID…" class="bg-[#FFFFFF] border border-[#E4E4E7] rounded-lg px-3 py-2 text-xs font-medium focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none w-52">
+            <button onclick="exportPapersCsv()" class="px-3.5 py-2 rounded-lg bg-[#F4F4F5] hover:bg-[#E4E4E7] text-[#18181B] text-xs font-semibold active:scale-95 transition">Export CSV</button>
+            <button onclick="loadLibrary()" class="px-3.5 py-2 rounded-lg bg-[#18181B] hover:bg-[#18181B] text-white text-xs font-semibold active:scale-95 transition">Refresh</button>
+          </div>
+        </div>
+
+        <!-- Overview KPI cards (AdminCN style: icon chip + value + delta/context) -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mb-6">
+          <div class="bg-[#FFFFFF] p-4 rounded-2xl border border-[#E4E4E7] shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="w-8 h-8 rounded-lg bg-[#F4F4F5] text-[#52525B] flex items-center justify-center"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5z"/></svg></span>
+              <span id="libPaperDelta" class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-[#F4F4F5] text-[#52525B] border border-[#E4E4E7]">papers</span>
+            </div>
+            <p id="libPaperCount" class="text-[28px] leading-8 font-extrabold text-[#18181B] mt-2.5 tnum">--</p>
+            <p class="text-xs font-semibold text-[#18181B] mt-0.5">Saved Papers</p>
+            <p id="libEvalCount" class="text-[11px] text-[#71717A] mt-0.5">-- evaluations</p>
+          </div>
+          <div class="bg-[#FFFFFF] p-4 rounded-2xl border border-[#E4E4E7] shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="w-8 h-8 rounded-lg bg-[#EEF2FF] text-indigo-600 flex items-center justify-center"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2v-6a2 2 0 00-2-2h-2a2 2 0 00-2 2v6z"/></svg></span>
+              <span id="libAvgDeltaChip" class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-[#EEF2FF] text-indigo-700 border border-[#C7D2FE]">|Δ|</span>
+            </div>
+            <p id="libAvgDelta" class="text-[28px] leading-8 font-extrabold text-[#18181B] mt-2.5 tnum">--</p>
+            <p class="text-xs font-semibold text-[#18181B] mt-0.5">Avg Discrepancy</p>
+            <p class="text-[11px] text-[#71717A] mt-0.5">|RevalAI − Teacher| (best results)</p>
+          </div>
+          <div class="bg-[#FFFFFF] p-4 rounded-2xl border border-[#E4E4E7] shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="w-8 h-8 rounded-lg bg-[#FFFBEB] text-amber-600 flex items-center justify-center"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg></span>
+              <span id="libFlaggedChip" class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-[#FFFBEB] text-[#92400E] border border-[#FDE68A]">review</span>
+            </div>
+            <p id="libFlagged" class="text-[28px] leading-8 font-extrabold text-[#18181B] mt-2.5 tnum">--</p>
+            <p class="text-xs font-semibold text-[#18181B] mt-0.5">Flagged Questions</p>
+            <p class="text-[11px] text-[#71717A] mt-0.5">Requiring review (best results)</p>
+          </div>
+          <div class="bg-[#FFFFFF] p-4 rounded-2xl border border-[#E4E4E7] shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="w-8 h-8 rounded-lg bg-[#ECFDF5] text-emerald-600 flex items-center justify-center"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>
+              <span id="libCostChip" class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-[#ECFDF5] text-emerald-700 border border-[#A7F3D0]">API</span>
+            </div>
+            <p id="libCost" class="text-[28px] leading-8 font-extrabold text-[#18181B] mt-2.5 tnum">--</p>
+            <p class="text-xs font-semibold text-[#18181B] mt-0.5">Total API Spend</p>
+            <p class="text-[11px] text-[#71717A] mt-0.5">Recorded evaluation cost</p>
+          </div>
+        </div>
+
+        <!-- Bento: Δ histogram + Approval donut -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-6">
+          <div class="lg:col-span-2 bg-[#FFFFFF] border border-[#E4E4E7] rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-1">
+              <h3 class="text-sm font-bold text-[#18181B]">Discrepancy Distribution</h3>
+              <span class="text-[11px] text-[#71717A]">|AI − Teacher| across best results</span>
+            </div>
+            <div id="libDeltaHistogram" class="mt-4"><p class="text-[#71717A] text-xs">Loading…</p></div>
+          </div>
+          <div class="bg-[#FFFFFF] border border-[#E4E4E7] rounded-2xl p-5 flex flex-col items-center">
+            <h3 class="text-sm font-bold text-[#18181B] self-start">Approval Coverage</h3>
+            <div id="libApprovalDonut" class="my-3"></div>
+            <p id="libApprovalDonutText" class="text-xs text-[#71717A] text-center">--</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#52525B] mb-2.5">By Subject</h3>
+            <div id="libBySubject" class="space-y-2 text-xs"><p class="text-[#71717A]">Loading…</p></div>
+          </div>
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#52525B] mb-2.5">Worst Discrepancy Questions</h3>
+            <div id="libByQuestion" class="space-y-2 text-xs"><p class="text-[#71717A]">Loading…</p></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-6">
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#52525B] mb-2.5">Weakest Rubric Predicates</h3>
+            <div id="libPredicates" class="space-y-2 text-xs"><p class="text-[#71717A]">Loading…</p></div>
+          </div>
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#52525B] mb-2.5">Rubric Watchlist (Most Overridden)</h3>
+            <div id="libOverrides" class="space-y-2 text-xs"><p class="text-[#71717A]">Loading…</p></div>
+          </div>
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#52525B] mb-2.5">API Spend</h3>
+            <div id="libCosts" class="space-y-2 text-xs"><p class="text-[#71717A]">Loading…</p></div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#52525B]">All Saved Papers — Triage Queue</h3>
+          <div class="flex items-center gap-2 flex-wrap">
+            <select id="libSort" onchange="loadLibrary()" class="bg-[#FFFFFF] border border-[#E4E4E7] rounded-lg px-2.5 py-2 text-xs font-medium focus:border-indigo-600 focus:outline-none cursor-pointer">
+              <option value="recent">Sort: Most recent</option>
+              <option value="delta">Sort: Largest discrepancy |Δ|</option>
+              <option value="name">Sort: Student name</option>
+            </select>
+            <button id="libBatchApproveBtn" onclick="batchApproveSelected()" class="hidden px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold active:scale-95 transition">Approve selected (<span id="libSelectedCount">0</span>)</button>
+            <button onclick="autoApproveEligible()" title="Approve all low-risk results (|Δ| ≤ 1.0, no flags) in your subjects" class="px-3.5 py-2 rounded-lg bg-[#18181B] hover:bg-black text-white text-xs font-semibold active:scale-95 transition">Auto-approve eligible</button>
+            <button onclick="batchReevaluateSubject()" title="Queue re-evaluation for all papers in the selected subject" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold active:scale-95 transition">Batch re-evaluate</button>
+            <button onclick="exportRegisterCsv()" class="px-3.5 py-2 rounded-lg bg-[#F4F4F5] hover:bg-[#E4E4E7] text-[#18181B] text-xs font-semibold active:scale-95 transition">Export Register CSV</button>
+          </div>
+        </div>
+        <div id="libPapersTable" class="overflow-x-auto rounded-xl border border-[#E4E4E7]">
+          <p class="p-6 text-center text-[#71717A] text-sm">Loading saved papers…</p>
+        </div>
+
+        <!-- Student re-check queue -->
+        <div id="libFlagsPanel" class="mt-6 hidden">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#52525B] mb-2.5">Student Re-check Requests</h3>
+          <div id="libFlags" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Paper detail: evaluation versions -->
+      <div id="libPaperDetail" class="surface-card rounded-2xl p-6 sm:p-8 hidden">
+        <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+          <div>
+            <h3 id="libDetailTitle" class="text-base font-extrabold text-[#18181B]">Paper</h3>
+            <p id="libDetailSub" class="text-xs text-[#71717A] mt-0.5 font-medium"></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="libReevaluateBtn" onclick="reevaluateCurrentPaper()" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold active:scale-95 transition">↻ Re-evaluate (new version)</button>
+            <button onclick="document.getElementById('libPaperDetail').classList.add('hidden')" class="px-3 py-2 rounded-lg bg-[#F4F4F5] hover:bg-[#E4E4E7] text-[#18181B] text-xs font-semibold active:scale-95 transition">Close</button>
+          </div>
+        </div>
+        <div id="libVersions" class="space-y-2.5"></div>
+        <div class="mt-6 pt-5 border-t border-[#E4E4E7]">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-[#52525B] mb-3">Audit Trail (teacher actions)</h4>
+          <div id="libAuditTrail" class="space-y-2 text-xs"><p class="text-[#71717A]">Select a version to view its audit trail.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
     <!-- 1. Submission & Script Upload Section                                   -->
     <!-- ======================================================================= -->
     <section id="uploadSection" class="surface-card rounded-2xl p-6 sm:p-8 mb-8">
       
       <!-- Section Header -->
-      <div class="flex flex-wrap items-start justify-between gap-4 mb-7 pb-5 border-b border-[#D8D1C2]">
+      <div class="flex flex-wrap items-start justify-between gap-4 mb-7 pb-5 border-b border-[#E4E4E7]">
         <div>
           <div class="flex items-center gap-2.5">
-            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#EAE5DB] text-indigo-700 text-xs font-bold border border-[#D5CEBF]">1</span>
-            <h2 class="text-lg sm:text-xl font-bold text-[#1C1917] tracking-tight">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#F4F4F5] text-indigo-700 text-xs font-bold border border-[#E4E4E7]">1</span>
+            <h2 class="text-lg sm:text-xl font-bold text-[#18181B] tracking-tight">
               Upload Student Answer Script
             </h2>
           </div>
-          <p class="text-xs sm:text-sm text-[#78716C] mt-1 sm:ml-8">
+          <p class="text-xs sm:text-sm text-[#71717A] mt-1 sm:ml-8">
             Select candidate metadata from the examination roster or auto-detect from script headers.
           </p>
         </div>
         <div class="flex items-center gap-2">
-          <span class="px-3 py-1 rounded-full bg-[#EAE5DB] border border-[#D5CEBF] text-[11px] font-mono text-[#44403C] font-semibold">
+          <span class="px-3 py-1 rounded-full bg-[#F4F4F5] border border-[#E4E4E7] text-[11px] font-mono text-[#3F3F46] font-semibold">
             Any-Order Answer Mapping
           </span>
         </div>
@@ -222,12 +567,12 @@
         
         <!-- CIE Cover Sheet Picker -->
         <div>
-          <label class="block text-xs font-semibold text-[#44403C] uppercase tracking-wider mb-2 flex items-center justify-between">
+          <label class="block text-xs font-semibold text-[#3F3F46] uppercase tracking-wider mb-2 flex items-center justify-between">
             <span>CIE Cover Sheet Binding</span>
-            <span class="text-[11px] text-[#78716C] font-mono font-normal">Auto Ground Truth</span>
+            <span class="text-[11px] text-[#71717A] font-mono font-normal">Auto Ground Truth</span>
           </label>
           <div class="relative">
-            <select id="studentRoster" class="w-full bg-[#FCFAF7] hover:bg-white border border-[#D5CEBF] rounded-xl px-3.5 py-2.5 text-sm text-[#1C1917] font-medium focus:bg-white focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/20 transition appearance-none cursor-pointer shadow-xs">
+            <select id="studentRoster" class="w-full bg-[#FFFFFF] hover:bg-white border border-[#E4E4E7] rounded-xl px-3.5 py-2.5 text-sm text-[#18181B] font-medium focus:bg-white focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/20 transition appearance-none cursor-pointer shadow-xs">
               <option value="auto" selected>Auto-Detect USN & Marks from CIE Cover Sheet</option>
               <option value="1BF24CS196">1BF24CS196 (Navya Pandey - Teacher 47.0 M)</option>
               <option value="1BF24CS189">1BF24CS189 (Nalluri Dhanyasri - Teacher 29.0 M)</option>
@@ -235,7 +580,7 @@
               <option value="1BF24CS223">1BF24CS223 (Pranav Raghuraman - Teacher 28.0 M)</option>
               <option value="1BF24CS190">1BF24CS190 (Namit Raj - Teacher 24.0 M)</option>
             </select>
-            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-[#78716C]">
+            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-[#71717A]">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
             </div>
           </div>
@@ -243,22 +588,23 @@
 
         <!-- Student Identifier (USN) -->
         <div>
-          <label class="block text-xs font-semibold text-[#44403C] uppercase tracking-wider mb-2">Student Name & USN</label>
+          <label class="block text-xs font-semibold text-[#3F3F46] uppercase tracking-wider mb-2">Student Name & USN</label>
           <div class="grid grid-cols-2 gap-2.5">
-            <input type="text" id="studentName" value="" placeholder="Auto-detected from Cover Sheet" class="w-full bg-[#FCFAF7] hover:bg-white border border-[#D5CEBF] rounded-xl px-3.5 py-2.5 text-sm text-[#1C1917] font-medium placeholder-[#A8A29E] focus:bg-white focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/20 transition shadow-xs">
-            <input type="text" id="usn" value="" placeholder="Auto-detected USN" class="w-full bg-[#FCFAF7] hover:bg-white border border-[#D5CEBF] rounded-xl px-3.5 py-2.5 text-sm text-[#1C1917] font-mono font-medium placeholder-[#A8A29E] focus:bg-white focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/20 transition shadow-xs">
+            <input type="text" id="studentName" value="" placeholder="Auto-detected from Cover Sheet" class="w-full bg-[#FFFFFF] hover:bg-white border border-[#E4E4E7] rounded-xl px-3.5 py-2.5 text-sm text-[#18181B] font-medium placeholder-[#A8A29E] focus:bg-white focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/20 transition shadow-xs">
+            <input type="text" id="usn" value="" placeholder="Auto-detected USN" class="w-full bg-[#FFFFFF] hover:bg-white border border-[#E4E4E7] rounded-xl px-3.5 py-2.5 text-sm text-[#18181B] font-mono font-medium placeholder-[#A8A29E] focus:bg-white focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/20 transition shadow-xs">
           </div>
         </div>
 
         <!-- Subject Scheme Selection -->
         <div>
-          <label class="block text-xs font-semibold text-[#44403C] uppercase tracking-wider mb-2">Subject / Rubric Scheme</label>
+          <label class="block text-xs font-semibold text-[#3F3F46] uppercase tracking-wider mb-2">Subject / Rubric Scheme</label>
           <div class="relative">
-            <select id="subject" class="w-full bg-[#FCFAF7] hover:bg-white border border-[#D5CEBF] rounded-xl px-3.5 py-2.5 text-sm text-[#1C1917] font-medium focus:bg-white focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/20 transition appearance-none cursor-pointer shadow-xs">
+            <select id="subject" class="w-full bg-[#FFFFFF] hover:bg-white border border-[#E4E4E7] rounded-xl px-3.5 py-2.5 text-sm text-[#18181B] font-medium focus:bg-white focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/20 transition appearance-none cursor-pointer shadow-xs">
               <option value="oom" selected>Object Oriented Modelling (23CS5PCOOM - CIE Test-1)</option>
               <option value="aam">Advanced Algorithms (23CS5PEAAM - CIE Test-1)</option>
+              <option value="dev">Data Exploration and Visualization (23CS5PCDEV - CIE Test-2)</option>
             </select>
-            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-[#78716C]">
+            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-[#71717A]">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
             </div>
           </div>
@@ -268,20 +614,20 @@
 
       <!-- Tactile Drag & Drop Zone -->
       <div class="mb-6">
-        <div id="dropZone" class="group relative border-2 border-dashed border-[#D2CABA] hover:border-indigo-500 bg-[#EAE5DC]/60 hover:bg-[#E2DDD3]/70 rounded-2xl p-9 text-center cursor-pointer transition-all duration-200">
+        <div id="dropZone" class="group relative border-2 border-dashed border-[#D4D4D8] hover:border-indigo-500 bg-[#F4F4F5]/60 hover:bg-[#F4F4F5]/70 rounded-2xl p-9 text-center cursor-pointer transition-all duration-200">
           <input type="file" id="fileInput" multiple accept="image/*,application/pdf,.pdf" class="hidden">
           
           <div class="flex flex-col items-center justify-center pointer-events-none">
-            <div class="w-14 h-14 rounded-2xl bg-[#FCFAF7] border border-[#D5CEBF] shadow-xs flex items-center justify-center mb-3.5 group-hover:scale-105 group-hover:border-indigo-300 transition-all duration-200">
+            <div class="w-14 h-14 rounded-2xl bg-[#FFFFFF] border border-[#E4E4E7] shadow-xs flex items-center justify-center mb-3.5 group-hover:scale-105 group-hover:border-indigo-300 transition-all duration-200">
               <svg class="w-6 h-6 text-indigo-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
               </svg>
             </div>
-            <p class="text-sm font-semibold text-[#1C1917]">
+            <p class="text-sm font-semibold text-[#18181B]">
               Click to select answer script files or drag & drop here
             </p>
-            <p class="text-xs text-[#78716C] mt-1">
-              Supports multi-page PDF booklets and high-resolution scans (<span class="font-mono text-[11px] text-[#57534E]">PDF, JPG, PNG, WEBP</span>)
+            <p class="text-xs text-[#71717A] mt-1">
+              Supports multi-page PDF booklets and high-resolution scans (<span class="font-mono text-[11px] text-[#52525B]">PDF, JPG, PNG, WEBP</span>)
             </p>
           </div>
         </div>
@@ -291,10 +637,10 @@
       </div>
 
       <!-- Action Footer Row -->
-      <div class="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-[#D8D1C2]">
-        <div class="text-xs text-[#57534E] flex items-center gap-2 bg-[#EAE5DC] px-3 py-1.5 rounded-lg border border-[#D5CEBF]">
+      <div class="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-[#E4E4E7]">
+        <div class="text-xs text-[#52525B] flex items-center gap-2 bg-[#F4F4F5] px-3 py-1.5 rounded-lg border border-[#E4E4E7]">
           <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
-          <span id="pageCount" class="font-bold font-mono text-[#1C1917]">0</span>
+          <span id="pageCount" class="font-bold font-mono text-[#18181B]">0</span>
           <span>file(s) queued for evaluation</span>
         </div>
 
@@ -311,32 +657,32 @@
     <section id="progressSection" class="surface-card rounded-2xl p-6 sm:p-8 mb-8 hidden">
       <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div class="flex items-center gap-3.5">
-          <div class="w-10 h-10 rounded-xl bg-[#EAE5DC] border border-[#D5CEBF] flex items-center justify-center">
+          <div class="w-10 h-10 rounded-xl bg-[#F4F4F5] border border-[#E4E4E7] flex items-center justify-center">
             <span class="relative flex h-3 w-3">
               <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
               <span class="relative inline-flex rounded-full h-3 w-3 bg-indigo-600"></span>
             </span>
           </div>
           <div>
-            <h3 class="text-base font-bold text-[#1C1917]">Re-Evaluation Pipeline in Progress</h3>
-            <p id="progressMessage" class="text-xs text-[#78716C] mt-0.5 font-medium">Initializing pipeline worker...</p>
+            <h3 class="text-base font-bold text-[#18181B]">Re-Evaluation Pipeline in Progress</h3>
+            <p id="progressMessage" class="text-xs text-[#71717A] mt-0.5 font-medium">Initializing pipeline worker...</p>
           </div>
         </div>
-        <span id="statusBadge" class="text-xs px-3 py-1 rounded-full bg-[#EAE5DC] text-indigo-800 border border-indigo-200 font-mono font-semibold">
+        <span id="statusBadge" class="text-xs px-3 py-1 rounded-full bg-[#F4F4F5] text-indigo-800 border border-indigo-200 font-mono font-semibold">
           queued
         </span>
       </div>
 
       <!-- Step Indicator Bar -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5 text-center text-xs font-medium">
-        <div id="step1" class="p-3 rounded-xl bg-[#EAE5DC] border border-[#D5CEBF] text-[#78716C] transition-all">1. Scribe Handwriting</div>
-        <div id="step2" class="p-3 rounded-xl bg-[#EAE5DC] border border-[#D5CEBF] text-[#78716C] transition-all">2. Any-Order Locator</div>
-        <div id="step3" class="p-3 rounded-xl bg-[#EAE5DC] border border-[#D5CEBF] text-[#78716C] transition-all">3. Semantic Rubric</div>
-        <div id="step4" class="p-3 rounded-xl bg-[#EAE5DC] border border-[#D5CEBF] text-[#78716C] transition-all">4. Discrepancy Matrix</div>
+        <div id="step1" class="p-3 rounded-xl bg-[#F4F4F5] border border-[#E4E4E7] text-[#71717A] transition-all">1. Scribe Handwriting</div>
+        <div id="step2" class="p-3 rounded-xl bg-[#F4F4F5] border border-[#E4E4E7] text-[#71717A] transition-all">2. Any-Order Locator</div>
+        <div id="step3" class="p-3 rounded-xl bg-[#F4F4F5] border border-[#E4E4E7] text-[#71717A] transition-all">3. Semantic Rubric</div>
+        <div id="step4" class="p-3 rounded-xl bg-[#F4F4F5] border border-[#E4E4E7] text-[#71717A] transition-all">4. Discrepancy Matrix</div>
       </div>
 
       <!-- Animated Progress Track -->
-      <div class="w-full bg-[#EAE5DC] rounded-full h-2.5 overflow-hidden p-0.5 border border-[#D5CEBF]">
+      <div class="w-full bg-[#F4F4F5] rounded-full h-2.5 overflow-hidden p-0.5 border border-[#E4E4E7]">
         <div id="progressBar" class="bg-indigo-600 h-full rounded-full transition-all duration-300 w-1/12"></div>
       </div>
     </section>
@@ -350,25 +696,35 @@
       <div class="surface-card rounded-2xl p-6 sm:p-8">
         
         <!-- Header Info -->
-        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[#D8D1C2] pb-5 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[#E4E4E7] pb-5 mb-6">
           <div class="space-y-1">
             <div class="flex flex-wrap items-center gap-3">
-              <h2 class="text-xl sm:text-2xl font-extrabold text-[#1C1917] tracking-tight">Re-Evaluation Audit Report</h2>
+              <button onclick="goBack()" class="px-3 py-1.5 rounded-lg bg-[#F4F4F5] hover:bg-[#E4E4E7] text-[#18181B] text-xs font-semibold transition flex items-center gap-1.5 shadow-xs active:scale-95 cursor-pointer" title="Back">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+                <span>Back</span>
+              </button>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-[#18181B] tracking-tight">Re-Evaluation Audit Report</h2>
               <span id="flagBadge" class="text-xs px-3 py-1 rounded-full font-semibold"></span>
+              <span id="mismatchBadge" class="hidden text-xs px-3 py-1 rounded-full font-bold bg-rose-600 text-white shadow-xs" title="Suggested marks collapsed vs teacher marks — this paper may have been graded against the wrong subject's rubric. Verify the subject and re-evaluate.">⚠ Possible wrong subject — verify rubric</span>
+              <span id="approvalBadge" class="hidden text-xs px-3 py-1 rounded-full font-semibold"></span>
             </div>
-            <p class="text-xs sm:text-sm text-[#78716C] font-medium" id="studentInfo">
+            <p class="text-xs sm:text-sm text-[#71717A] font-medium" id="studentInfo">
               Candidate: Navya Pandey (1BF24CS196) · Scheme: Object Oriented Modelling (23CS55PCOM)
             </p>
           </div>
 
           <!-- Quick Action Buttons -->
           <div class="flex items-center gap-2.5 no-print">
-            <button onclick="acceptAllVerified()" class="btn-emerald text-xs px-4 py-2.5 rounded-xl text-white font-semibold transition flex items-center gap-1.5 active:scale-95 cursor-pointer shadow-xs">
+            <button id="approvePublishBtn" onclick="approveCurrentEvaluation()" class="teacher-only text-xs px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition flex items-center gap-1.5 active:scale-95 cursor-pointer shadow-xs">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span>Approve &amp; Publish</span>
+            </button>
+            <button onclick="acceptAllVerified()" class="teacher-only btn-emerald text-xs px-4 py-2.5 rounded-xl text-white font-semibold transition flex items-center gap-1.5 active:scale-95 cursor-pointer shadow-xs">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
               <span>Accept All Verified</span>
             </button>
-            <button onclick="window.print()" class="text-xs px-4 py-2.5 rounded-xl bg-[#EAE5DC] hover:bg-[#E3DDD1] border border-[#D5CEBF] text-[#292524] font-semibold transition flex items-center gap-1.5 shadow-xs active:scale-95 cursor-pointer">
-              <svg class="w-3.5 h-3.5 text-[#57534E]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+            <button onclick="window.print()" class="text-xs px-4 py-2.5 rounded-xl bg-[#F4F4F5] hover:bg-[#E4E4E7] border border-[#E4E4E7] text-[#18181B] font-semibold transition flex items-center gap-1.5 shadow-xs active:scale-95 cursor-pointer">
+              <svg class="w-3.5 h-3.5 text-[#52525B]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
               <span>Export Audit Sheet</span>
             </button>
           </div>
@@ -378,13 +734,13 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           
           <!-- Card 1: Initial -->
-          <div class="relative overflow-hidden bg-[#EFEBE2] p-5 rounded-2xl border border-[#D8D1C2]">
-            <div class="flex items-center justify-between text-xs text-[#78716C] mb-2">
-              <span class="font-bold uppercase tracking-wider text-[11px] text-[#57534E]">Teacher's Initial</span>
-              <span class="px-2 py-0.5 rounded-md bg-[#F8F6F1] border border-[#D5CEBF] text-[#57534E] font-mono text-[10px] font-medium">Original</span>
+          <div class="relative overflow-hidden bg-[#F4F4F5] p-5 rounded-2xl border border-[#E4E4E7]">
+            <div class="flex items-center justify-between text-xs text-[#71717A] mb-2">
+              <span class="font-bold uppercase tracking-wider text-[11px] text-[#52525B]">Teacher's Initial</span>
+              <span class="px-2 py-0.5 rounded-md bg-[#FAFAFA] border border-[#E4E4E7] text-[#52525B] font-mono text-[10px] font-medium">Original</span>
             </div>
-            <p id="metricOrig" class="text-2xl sm:text-3xl font-extrabold text-[#1C1917] tracking-tight">--</p>
-            <p class="text-xs text-[#78716C] mt-1.5 font-medium">Ground truth from examiner</p>
+            <p id="metricOrig" class="text-2xl sm:text-3xl font-extrabold text-[#18181B] tracking-tight">--</p>
+            <p class="text-xs text-[#71717A] mt-1.5 font-medium">Ground truth from examiner</p>
           </div>
 
           <!-- Card 2: AI Verified -->
@@ -398,13 +754,13 @@
           </div>
 
           <!-- Card 3: Discrepancy Delta -->
-          <div class="relative overflow-hidden bg-[#EFEBE2] p-5 rounded-2xl border border-[#D8D1C2]">
-            <div class="flex items-center justify-between text-xs text-[#78716C] mb-2">
-              <span class="font-bold uppercase tracking-wider text-[11px] text-[#57534E]">Net Discrepancy (Δ)</span>
-              <span class="px-2 py-0.5 rounded-md bg-[#F8F6F1] border border-[#D5CEBF] text-[#57534E] font-mono text-[10px] font-medium">Shift</span>
+          <div class="relative overflow-hidden bg-[#F4F4F5] p-5 rounded-2xl border border-[#E4E4E7]">
+            <div class="flex items-center justify-between text-xs text-[#71717A] mb-2">
+              <span class="font-bold uppercase tracking-wider text-[11px] text-[#52525B]">Net Discrepancy (Δ)</span>
+              <span class="px-2 py-0.5 rounded-md bg-[#FAFAFA] border border-[#E4E4E7] text-[#52525B] font-mono text-[10px] font-medium">Shift</span>
             </div>
-            <p id="metricDiff" class="text-2xl sm:text-3xl font-extrabold text-[#1C1917] tracking-tight">--</p>
-            <p class="text-xs text-[#78716C] mt-1.5 font-medium">Marks gap from initial</p>
+            <p id="metricDiff" class="text-2xl sm:text-3xl font-extrabold text-[#18181B] tracking-tight">--</p>
+            <p class="text-xs text-[#71717A] mt-1.5 font-medium">Marks gap from initial</p>
           </div>
 
           <!-- Card 4: Teacher Final Total -->
@@ -423,24 +779,30 @@
       <!-- ===================================================================== -->
       <!-- Interactive Filter Bar & Question Navigator                           -->
       <!-- ===================================================================== -->
-      <div id="filterBar" class="surface-card rounded-2xl p-3.5 bg-[#F8F6F1]/95 backdrop-blur-xl flex flex-col md:flex-row md:items-center justify-between gap-3.5 sticky top-[72px] z-30">
+      <div id="filterBar" class="surface-card rounded-2xl p-3.5 bg-[#FAFAFA]/95 backdrop-blur-xl flex flex-col md:flex-row md:items-center justify-between gap-3.5 sticky top-[72px] z-30">
         
         <!-- Segmented Control Filter Tabs -->
-        <div class="inline-flex items-center p-1 rounded-xl bg-[#EAE5DC] border border-[#D5CEBF] overflow-x-auto" id="filterTabs">
-          <button onclick="setFilter('all')" id="tab_all" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#292524] text-white shadow-xs transition cursor-pointer whitespace-nowrap">
+        <div class="inline-flex items-center p-1 rounded-xl bg-[#F4F4F5] border border-[#E4E4E7] overflow-x-auto" id="filterTabs">
+          <button onclick="setFilter('all')" id="tab_all" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#18181B] text-white shadow-xs transition cursor-pointer whitespace-nowrap">
             All Questions (<span id="count_all">--</span>)
           </button>
-          <button onclick="setFilter('flagged')" id="tab_flagged" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#9A3412] hover:bg-[#F4EDE2] transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
+          <button onclick="setFilter('flagged')" id="tab_flagged" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#9A3412] hover:bg-[#F4F4F5] transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
             <span class="w-2 h-2 rounded-full bg-amber-500"></span>
             <span>Review Flags</span>
-            <span id="count_flagged" class="px-1.5 py-0.2 bg-[#FEF2E4] text-[#9A3412] border border-[#FED7AA] rounded-md text-[10px] font-mono font-bold">0</span>
+            <span id="count_flagged" class="px-1.5 py-0.2 bg-[#FFFBEB] text-[#9A3412] border border-[#FED7AA] rounded-md text-[10px] font-mono font-bold">0</span>
           </button>
-          <button onclick="setFilter('mcq')" id="tab_mcq" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#57534E] hover:text-[#1C1917] transition cursor-pointer whitespace-nowrap">
+          <button onclick="setFilter('mcq')" id="tab_mcq" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#52525B] hover:text-[#18181B] transition cursor-pointer whitespace-nowrap">
             Part-A (Q1)
           </button>
-          <button onclick="setFilter('theory')" id="tab_theory" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#57534E] hover:text-[#1C1917] transition cursor-pointer whitespace-nowrap">
+          <button onclick="setFilter('theory')" id="tab_theory" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#52525B] hover:text-[#18181B] transition cursor-pointer whitespace-nowrap">
             Part-B & C (Q2–Q4)
           </button>
+        </div>
+
+        <!-- View Toggle: Cards / Grid -->
+        <div class="inline-flex items-center p-1 rounded-xl bg-[#F4F4F5] border border-[#E4E4E7]" role="group" aria-label="Results view mode">
+          <button onclick="setViewMode('cards')" id="viewCardsBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#18181B] text-white shadow-xs transition cursor-pointer">Cards</button>
+          <button onclick="setViewMode('grid')" id="viewGridBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#52525B] hover:text-[#18181B] transition cursor-pointer">▦ Grid</button>
         </div>
 
         <!-- Question Fast-Jump Pill Bar -->
@@ -450,28 +812,34 @@
 
       </div>
 
+      <!-- Grid View: all questions x marks at a glance (hidden in Cards mode) -->
+      <div id="questionsGrid" class="surface-card rounded-2xl p-5 hidden">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-[#52525B] mb-3">All Questions — Marks Grid</h3>
+        <div id="questionsGridTable" class="overflow-x-auto rounded-xl border border-[#E4E4E7]"></div>
+      </div>
+
       <!-- ===================================================================== -->
       <!-- Two-Column Workspace (Left: Evidence, Right: Question Cards)          -->
       <!-- ===================================================================== -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div id="cardsWorkspace" class="flex flex-col lg:flex-row gap-4 items-start">
 
         <!-- Left Column: Synchronized Script & OCR Inspector -->
-        <div class="lg:col-span-5 space-y-4 lg:sticky lg:top-[148px]">
+        <div id="evidencePane" class="w-full lg:w-[41.66%] lg:shrink-0 space-y-4 lg:sticky lg:top-[148px]">
           
           <div class="surface-card rounded-2xl p-5">
             
             <!-- Evidence Switcher Header -->
-            <div class="flex items-center justify-between border-b border-[#D8D1C2] pb-3.5 mb-4">
-              <div class="inline-flex p-1 rounded-xl bg-[#EAE5DC] border border-[#D5CEBF]">
-                <button onclick="switchEvidenceTab('pages')" id="btnTabPages" class="text-xs px-3.5 py-1.5 rounded-lg font-semibold bg-[#292524] text-white shadow-xs transition cursor-pointer">
+            <div class="flex items-center justify-between border-b border-[#E4E4E7] pb-3.5 mb-4">
+              <div class="inline-flex p-1 rounded-xl bg-[#F4F4F5] border border-[#E4E4E7]">
+                <button onclick="switchEvidenceTab('pages')" id="btnTabPages" class="text-xs px-3.5 py-1.5 rounded-lg font-semibold bg-[#18181B] text-white shadow-xs transition cursor-pointer">
                   Script Pages
                 </button>
-                <button onclick="switchEvidenceTab('transcript')" id="btnTabTranscript" class="text-xs px-3.5 py-1.5 rounded-lg font-medium text-[#57534E] hover:text-[#1C1917] transition cursor-pointer">
+                <button onclick="switchEvidenceTab('transcript')" id="btnTabTranscript" class="text-xs px-3.5 py-1.5 rounded-lg font-medium text-[#52525B] hover:text-[#18181B] transition cursor-pointer">
                   OCR Transcript
                 </button>
               </div>
 
-              <button onclick="openFullscreenPreview()" class="text-xs px-2.5 py-1.5 rounded-lg bg-[#EAE5DC] hover:bg-[#E3DDD1] text-indigo-700 font-semibold flex items-center gap-1.5 border border-[#D5CEBF] transition cursor-pointer">
+              <button onclick="openFullscreenPreview()" class="text-xs px-2.5 py-1.5 rounded-lg bg-[#F4F4F5] hover:bg-[#E4E4E7] text-indigo-700 font-semibold flex items-center gap-1.5 border border-[#E4E4E7] transition cursor-pointer">
                 <svg class="w-3.5 h-3.5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
                 <span>Zoom / Inspect</span>
               </button>
@@ -479,16 +847,28 @@
 
             <!-- Panel 1: Script Pages Gallery -->
             <div id="panelPages">
-              <div id="pageImagesPreview" class="space-y-4 max-h-[620px] overflow-y-auto pr-1"></div>
+              <!-- Thumbnail strip: every sheet visible at a glance -->
+              <div id="pageThumbsStrip" class="flex gap-2 overflow-x-auto pb-3 mb-3 border-b border-[#E4E4E7]"></div>
+              <div class="flex items-center justify-between mb-2">
+                <span id="pagePreviewLabel" class="text-xs font-mono font-semibold text-[#52525B]">Page 1</span>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="stepPreviewPage(-1)" class="px-2.5 py-1 rounded-lg bg-[#F4F4F5] hover:bg-[#E4E4E7] text-[#292524] text-[11px] font-semibold transition active:scale-95 cursor-pointer">← Prev</button>
+                  <button onclick="stepPreviewPage(1)" class="px-2.5 py-1 rounded-lg bg-[#F4F4F5] hover:bg-[#E4E4E7] text-[#292524] text-[11px] font-semibold transition active:scale-95 cursor-pointer">Next →</button>
+                </div>
+              </div>
+              <div class="bg-[#F4F4F5] rounded-xl border border-[#E4E4E7] p-2.5 flex items-center justify-center min-h-[280px] cursor-zoom-in" onclick="openFullscreenPreview()">
+                <img id="pagePreviewImg" src="" alt="Script page" class="w-full max-h-[540px] object-contain rounded-lg shadow-xs bg-white">
+              </div>
+              <p class="text-[11px] text-[#A1A1AA] mt-2 text-center">Click a thumbnail to preview · Click the page to zoom</p>
             </div>
 
             <!-- Panel 2: OCR Transcript Viewer -->
             <div id="panelTranscript" class="hidden">
-              <div class="flex items-center justify-between mb-2.5 text-xs text-[#78716C]">
+              <div class="flex items-center justify-between mb-2.5 text-xs text-[#71717A]">
                 <span class="font-medium">Verified Scribe Stream</span>
                 <button onclick="copyTranscript()" class="text-indigo-700 hover:text-indigo-800 font-mono text-[11px] font-semibold cursor-pointer">Copy Text 📋</button>
               </div>
-              <div id="transcriptBox" class="inset-well rounded-xl p-4 text-xs text-[#1C1917] font-mono overflow-y-auto max-h-[560px] leading-relaxed whitespace-pre-wrap selection:bg-indigo-100"></div>
+              <div id="transcriptBox" class="inset-well rounded-xl p-4 text-xs text-[#18181B] font-mono overflow-y-auto max-h-[560px] leading-relaxed whitespace-pre-wrap selection:bg-indigo-100"></div>
             </div>
 
           </div>
@@ -496,7 +876,16 @@
         </div>
 
         <!-- Right Column: Question Cards Container -->
-        <div class="lg:col-span-7 space-y-4">
+        <!-- Drag handle: resize evidence pane (desktop only) -->
+        <div id="splitterHandle" title="Drag to resize panels" class="hidden lg:flex w-2 self-stretch shrink-0 cursor-col-resize items-center justify-center rounded-full hover:bg-indigo-200 active:bg-indigo-300 transition group">
+          <div class="flex flex-col gap-1 pointer-events-none">
+            <span class="w-1 h-1 rounded-full bg-[#A8A29E] group-hover:bg-indigo-600"></span>
+            <span class="w-1 h-1 rounded-full bg-[#A8A29E] group-hover:bg-indigo-600"></span>
+            <span class="w-1 h-1 rounded-full bg-[#A8A29E] group-hover:bg-indigo-600"></span>
+          </div>
+        </div>
+
+        <div class="flex-1 min-w-0 space-y-4">
           <div id="questionsContainer" class="space-y-4">
             <!-- Dynamically populated question cards -->
           </div>
@@ -511,18 +900,18 @@
   <!-- ========================================================================= -->
   <!-- Fullscreen Script Page Inspection Modal (Lightbox)                        -->
   <!-- ========================================================================= -->
-  <div id="lightboxModal" class="fixed inset-0 z-50 bg-[#1C1917]/75 backdrop-blur-md hidden flex flex-col justify-between p-4 sm:p-6">
-    <div class="flex items-center justify-between max-w-7xl mx-auto w-full bg-[#F8F6F1] px-5 py-3 rounded-2xl shadow-lg border border-[#D8D1C2]">
+  <div id="lightboxModal" class="fixed inset-0 z-50 bg-[#18181B]/75 backdrop-blur-md hidden flex flex-col justify-between p-4 sm:p-6">
+    <div class="flex items-center justify-between max-w-7xl mx-auto w-full bg-[#FAFAFA] px-5 py-3 rounded-2xl shadow-lg border border-[#E4E4E7]">
       <div class="flex items-center gap-3">
-        <h3 class="font-bold text-sm sm:text-base text-[#1C1917]" id="lightboxTitle">Script Page Inspector</h3>
-        <span class="text-xs bg-[#EAE5DC] text-[#44403C] px-2.5 py-1 rounded-lg font-mono font-semibold border border-[#D5CEBF]" id="lightboxZoomLevel">100%</span>
+        <h3 class="font-bold text-sm sm:text-base text-[#18181B]" id="lightboxTitle">Script Page Inspector</h3>
+        <span class="text-xs bg-[#F4F4F5] text-[#3F3F46] px-2.5 py-1 rounded-lg font-mono font-semibold border border-[#E4E4E7]" id="lightboxZoomLevel">100%</span>
       </div>
       <div class="flex items-center gap-2">
-        <button id="lightboxPrevBtn" onclick="navigateLightbox(-1)" class="px-3 py-1.5 rounded-lg bg-[#EAE5DC] hover:bg-[#E3DDD1] disabled:opacity-40 text-[#292524] text-xs font-mono font-medium border border-[#D5CEBF] transition cursor-pointer">← Prev</button>
-        <button id="lightboxNextBtn" onclick="navigateLightbox(1)" class="px-3 py-1.5 rounded-lg bg-[#EAE5DC] hover:bg-[#E3DDD1] disabled:opacity-40 text-[#292524] text-xs font-mono font-medium border border-[#D5CEBF] transition cursor-pointer">Next →</button>
-        <button onclick="zoomLightbox(1.2)" class="px-3 py-1.5 rounded-lg bg-[#EAE5DC] hover:bg-[#E3DDD1] text-[#292524] text-xs font-mono font-medium border border-[#D5CEBF] transition cursor-pointer">Zoom In (+)</button>
-        <button onclick="zoomLightbox(0.8)" class="px-3 py-1.5 rounded-lg bg-[#EAE5DC] hover:bg-[#E3DDD1] text-[#292524] text-xs font-mono font-medium border border-[#D5CEBF] transition cursor-pointer">Zoom Out (-)</button>
-        <button onclick="resetLightboxZoom()" class="px-3 py-1.5 rounded-lg bg-[#EAE5DC] hover:bg-[#E3DDD1] text-[#292524] text-xs font-mono font-medium border border-[#D5CEBF] transition cursor-pointer">Reset</button>
+        <button id="lightboxPrevBtn" onclick="navigateLightbox(-1)" class="px-3 py-1.5 rounded-lg bg-[#F4F4F5] hover:bg-[#E4E4E7] disabled:opacity-40 text-[#18181B] text-xs font-mono font-medium border border-[#E4E4E7] transition cursor-pointer">← Prev</button>
+        <button id="lightboxNextBtn" onclick="navigateLightbox(1)" class="px-3 py-1.5 rounded-lg bg-[#F4F4F5] hover:bg-[#E4E4E7] disabled:opacity-40 text-[#18181B] text-xs font-mono font-medium border border-[#E4E4E7] transition cursor-pointer">Next →</button>
+        <button onclick="zoomLightbox(1.2)" class="px-3 py-1.5 rounded-lg bg-[#F4F4F5] hover:bg-[#E4E4E7] text-[#18181B] text-xs font-mono font-medium border border-[#E4E4E7] transition cursor-pointer">Zoom In (+)</button>
+        <button onclick="zoomLightbox(0.8)" class="px-3 py-1.5 rounded-lg bg-[#F4F4F5] hover:bg-[#E4E4E7] text-[#18181B] text-xs font-mono font-medium border border-[#E4E4E7] transition cursor-pointer">Zoom Out (-)</button>
+        <button onclick="resetLightboxZoom()" class="px-3 py-1.5 rounded-lg bg-[#F4F4F5] hover:bg-[#E4E4E7] text-[#18181B] text-xs font-mono font-medium border border-[#E4E4E7] transition cursor-pointer">Reset</button>
         <button onclick="closeFullscreenPreview()" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition ml-2 shadow-xs cursor-pointer">✕ Close (Esc)</button>
       </div>
     </div>
@@ -531,11 +920,33 @@
     </div>
   </div>
 
+  <!-- Command Palette (Ctrl/Cmd+K) -->
+  <div id="commandPalette" class="fixed inset-0 z-50 bg-[#18181B]/60 backdrop-blur-sm hidden items-start justify-center pt-[12vh] px-4">
+    <div class="w-full max-w-xl bg-[#FAFAFA] rounded-2xl shadow-2xl border border-[#E4E4E7] overflow-hidden">
+      <input id="paletteInput" type="text" placeholder="Type a command — e.g. accept all, grid view, saved papers…" autocomplete="off" class="w-full px-5 py-4 text-sm font-medium bg-transparent focus:outline-none border-b border-[#E4E4E7]">
+      <div id="paletteResults" class="max-h-[50vh] overflow-y-auto p-2"></div>
+      <div class="px-4 py-2 text-[11px] text-[#71717A] border-t border-[#E4E4E7] flex gap-4">
+        <span><b>↑↓</b> navigate</span><span><b>Enter</b> run</span><span><b>Esc</b> close</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Keyboard Shortcuts Help Modal -->
+  <div id="shortcutsModal" class="fixed inset-0 z-50 bg-[#18181B]/60 backdrop-blur-sm hidden items-start justify-center pt-[10vh] px-4">
+    <div class="w-full max-w-lg bg-[#FAFAFA] rounded-2xl shadow-2xl border border-[#E4E4E7] p-6 max-h-[80vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-extrabold text-[#18181B]">Keyboard Shortcuts</h3>
+        <button onclick="closeShortcuts()" class="text-xs px-2.5 py-1.5 rounded-lg bg-rose-600 text-white font-semibold">✕ Close</button>
+      </div>
+      <div class="text-xs space-y-2 text-[#3F3F46]" id="shortcutsList"></div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
 
   <!-- Footer -->
-  <footer class="border-t border-[#D8D1C2] bg-[#F8F6F1]/90 backdrop-blur-sm py-5 text-center text-xs text-[#78716C] mt-12">
+  <footer class="border-t border-[#E4E4E7] bg-[#FAFAFA]/90 backdrop-blur-sm py-5 text-center text-xs text-[#71717A] mt-12">
     <p class="font-medium">RevalAI Assessment Platform · Department of Computer Science & Engineering · B.M.S. College of Engineering</p>
   </footer>
 
@@ -545,6 +956,10 @@
   <script>
     let selectedFilesList = [];
     let currentSubmissionId = null;
+    let currentRole = 'teacher';
+    let currentEvaluationId = null;
+    let resultsReturnTo = 'upload'; // 'upload' | 'library' | 'student'
+    let currentViewMode = 'cards';
     let pollInterval = null;
     let currentResultsData = null;
     let currentFilter = 'all';
@@ -624,7 +1039,7 @@
         selectedFilesDiv.innerHTML = '';
         selectedFilesList.forEach((file, idx) => {
           const card = document.createElement('div');
-          card.className = 'relative group bg-[#FCFAF7] border border-[#D5CEBF] rounded-xl p-2.5 text-center text-xs overflow-hidden shadow-2xs hover:border-indigo-300 transition';
+          card.className = 'relative group bg-[#FFFFFF] border border-[#E4E4E7] rounded-xl p-2.5 text-center text-xs overflow-hidden shadow-2xs hover:border-indigo-300 transition';
           const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
           const previewHtml = isPdf ? `
             <div class="w-full h-16 flex flex-col items-center justify-center bg-indigo-50/80 rounded-lg mb-1.5 border border-indigo-200 text-indigo-800">
@@ -632,13 +1047,13 @@
               <span class="text-[10px] text-indigo-600 font-medium">Booklet</span>
             </div>
           ` : `
-            <img src="${URL.createObjectURL(file)}" class="w-full h-16 object-cover rounded-lg mb-1.5 border border-[#D5CEBF]">
+            <img src="${URL.createObjectURL(file)}" class="w-full h-16 object-cover rounded-lg mb-1.5 border border-[#E4E4E7]">
           `;
 
           card.innerHTML = `
             ${previewHtml}
-            <p class="truncate text-[#1C1917] text-[11px] font-medium px-1">${file.name}</p>
-            <button onclick="removeFile(${idx})" class="absolute top-1.5 right-1.5 bg-[#EAE5DB] hover:bg-rose-600 hover:text-white text-[#57534E] border border-[#D5CEBF] rounded-full w-5 h-5 flex items-center justify-center text-[10px] transition shadow-xs cursor-pointer">✕</button>
+            <p class="truncate text-[#18181B] text-[11px] font-medium px-1">${file.name}</p>
+            <button onclick="removeFile(${idx})" class="absolute top-1.5 right-1.5 bg-[#F4F4F5] hover:bg-rose-600 hover:text-white text-[#52525B] border border-[#E4E4E7] rounded-full w-5 h-5 flex items-center justify-center text-[10px] transition shadow-xs cursor-pointer">✕</button>
           `;
           selectedFilesDiv.appendChild(card);
         });
@@ -653,10 +1068,25 @@
     }
 
     function resetToUpload() {
+      // Role-aware home: students land on their dashboard, teachers on upload.
+      if (typeof currentRole !== 'undefined' && currentRole === 'student') {
+        ['uploadSection', 'progressSection', 'resultsSection', 'librarySection'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.add('hidden');
+        });
+        document.getElementById('studentSection').classList.remove('hidden');
+        setActiveNav('student');
+        return;
+      }
       document.getElementById('uploadSection').classList.remove('opacity-60', 'pointer-events-none', 'hidden');
       document.getElementById('progressSection').classList.add('hidden');
       document.getElementById('resultsSection').classList.add('hidden');
-      document.getElementById('navNewSubBtn').classList.add('hidden');
+      const lib = document.getElementById('librarySection');
+      if (lib) lib.classList.add('hidden');
+      const stu = document.getElementById('studentSection');
+      if (stu) stu.classList.add('hidden');
+      setActiveNav('upload');
+      setBreadcrumb('Teacher', 'New Evaluation');
       startBtn.disabled = selectedFilesList.length === 0;
     }
 
@@ -666,7 +1096,7 @@
       document.getElementById('uploadSection').classList.add('opacity-60', 'pointer-events-none');
       document.getElementById('progressSection').classList.remove('hidden');
       document.getElementById('resultsSection').classList.add('hidden');
-      document.getElementById('navNewSubBtn').classList.remove('hidden');
+      setActiveNav('upload');
 
       try {
         // 1. Create submission
@@ -760,21 +1190,27 @@
       for (let i = 1; i <= 4; i++) {
         const stepElem = document.getElementById(`step${i}`);
         if (i <= step) {
-          stepElem.className = 'p-3 rounded-xl bg-[#EAE5DC] text-indigo-800 border border-indigo-300 font-semibold shadow-2xs transition-all';
+          stepElem.className = 'p-3 rounded-xl bg-[#F4F4F5] text-indigo-800 border border-indigo-300 font-semibold shadow-2xs transition-all';
         } else {
-          stepElem.className = 'p-3 rounded-xl bg-[#EFEBE2] border border-[#D8D1C2] text-[#78716C] font-medium transition-all';
+          stepElem.className = 'p-3 rounded-xl bg-[#F4F4F5] border border-[#E4E4E7] text-[#71717A] font-medium transition-all';
         }
       }
     }
 
     async function loadResults() {
-      document.getElementById('progressSection').classList.add('hidden');
-      document.getElementById('uploadSection').classList.add('hidden');
-      document.getElementById('resultsSection').classList.remove('hidden');
-
+      resultsReturnTo = 'upload';
       const res = await fetch(`/api/submissions/${currentSubmissionId}/results`);
       const data = await res.json();
+      showResultsView(data);
+    }
+
+    async function showResultsView(data) {
       currentResultsData = data;
+      document.getElementById('progressSection').classList.add('hidden');
+      document.getElementById('uploadSection').classList.add('hidden');
+      const lib = document.getElementById('librarySection');
+      if (lib) lib.classList.add('hidden');
+      document.getElementById('resultsSection').classList.remove('hidden');
 
       // Metrics Summary
       const subjectDisplay = data.subject || 'Object Oriented Modelling (23CS55PCOM)';
@@ -790,10 +1226,10 @@
       if (data.original_total !== null && data.original_total !== undefined && data.suggested_total !== null && data.suggested_total !== undefined) {
         const diff = Math.round((data.suggested_total - data.original_total) * 10) / 10;
         diffElem.innerText = (diff >= 0 ? '+' : '') + diff;
-        diffElem.className = 'text-2xl sm:text-3xl font-extrabold tracking-tight ' + (Math.abs(diff) >= 0.5 ? 'text-[#C2410C]' : 'text-[#1C1917]');
+        diffElem.className = 'text-2xl sm:text-3xl font-extrabold tracking-tight ' + (Math.abs(diff) >= 0.5 ? 'text-[#C2410C]' : 'text-[#18181B]');
       } else {
         diffElem.innerText = '--';
-        diffElem.className = 'text-2xl sm:text-3xl font-extrabold tracking-tight text-[#78716C]';
+        diffElem.className = 'text-2xl sm:text-3xl font-extrabold tracking-tight text-[#71717A]';
       }
 
       const finalVal = (data.final_total !== null && data.final_total !== undefined) ? data.final_total : (data.original_total !== null && data.original_total !== undefined ? data.original_total : data.suggested_total);
@@ -801,13 +1237,19 @@
 
       // Review Flag Badge
       const flagBadge = document.getElementById('flagBadge');
-      if (data.recheck_recommended_count > 0) {
-        flagBadge.className = 'text-xs px-3 py-1 rounded-full font-semibold bg-[#FEF2E4] text-[#9A3412] border border-[#FED7AA] flex items-center gap-1.5';
+      const hasBudgetStop = (data.questions || []).some(q => q.flag === 'budget_exceeded' || q.evaluation_stage === 'budget_exceeded');
+      if (hasBudgetStop) {
+        flagBadge.className = 'text-xs px-3 py-1 rounded-full font-semibold bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA] flex items-center gap-1.5';
+        flagBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-600"></span><span>⚠ Stopped at Budget Cap</span>`;
+      } else if (data.recheck_recommended_count > 0) {
+        flagBadge.className = 'text-xs px-3 py-1 rounded-full font-semibold bg-[#FFFBEB] text-[#9A3412] border border-[#FED7AA] flex items-center gap-1.5';
         flagBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>${data.recheck_recommended_count} Question(s) Require Review</span>`;
       } else {
         flagBadge.className = 'text-xs px-3 py-1 rounded-full font-semibold bg-[#ECFDF5] text-[#166534] border border-[#A7F3D0] flex items-center gap-1.5';
         flagBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-600"></span><span>Rubric Aligned (No Discrepancies)</span>`;
       }
+      const mismatchBadge = document.getElementById('mismatchBadge');
+      if (mismatchBadge) mismatchBadge.classList.toggle('hidden', !data.subject_mismatch_suspected);
 
       // Load Transcript
       try {
@@ -825,31 +1267,60 @@
       // Render Fast Jump Pill Bar & Questions
       renderFastJumpPills(data.questions);
       renderQuestionsList();
+
+      // Approval state + grid view (teacher publish / student transparency)
+      currentEvaluationId = data._evaluation_id || null;
+      if (currentRole === 'student') {
+        setBreadcrumb('Student', 'My Paper');
+        setActiveNav('student');
+      } else {
+        setBreadcrumb('Teacher', 'Audit Report');
+      }
+      if (data._approval_status) {
+        updateApprovalBadge(data._approval_status);
+      } else {
+        resolveCurrentEvaluation(); // fresh result: resolve latest eval + badge async
+      }
+      if (currentViewMode === 'grid') setViewMode('grid');
     }
 
+    let previewPageIndex = 0;
+    let previewPageFiles = [];
+
     function renderPagePreviews(pageFiles) {
-      const pageImagesDiv = document.getElementById('pageImagesPreview');
-      pageImagesDiv.innerHTML = '';
-      const renderedPages = pageFiles && pageFiles.length > 0 ? pageFiles : ['page_01.jpg'];
-      renderedPages.forEach((imgName, i) => {
-        const wrapper = document.createElement('div');
-        wrapper.className = 'group border border-[#D8D1C2] rounded-xl overflow-hidden bg-[#FCFAF7] shadow-2xs hover:border-indigo-400 transition cursor-pointer';
-        wrapper.onclick = () => openLightboxWithImage(`/api/submissions/${currentSubmissionId}/pages/${imgName}`, `Page ${i + 1} (${imgName})`);
-        
-        wrapper.innerHTML = `
-          <div class="px-3.5 py-2 bg-[#EAE5DC] text-xs text-[#44403C] font-mono flex items-center justify-between border-b border-[#D5CEBF]">
-            <span class="font-semibold flex items-center gap-1.5">
-              <svg class="w-3.5 h-3.5 text-[#78716C]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-              <span>Page ${i + 1}</span>
-            </span>
-            <span class="text-[11px] text-indigo-700 font-sans font-semibold group-hover:text-indigo-900 transition">Click to Zoom 🔍</span>
-          </div>
-          <div class="relative bg-[#EAE5DC]/50 flex items-center justify-center p-2.5 min-h-[180px]">
-            <img src="/api/submissions/${currentSubmissionId}/pages/${imgName}" class="w-full max-h-80 object-contain rounded-lg shadow-2xs bg-white" onerror="this.src=''; this.alt='Script preview'">
-          </div>
-        `;
-        pageImagesDiv.appendChild(wrapper);
+      previewPageFiles = (pageFiles && pageFiles.length > 0) ? pageFiles : ['page_01.jpg'];
+      previewPageIndex = 0;
+      const strip = document.getElementById('pageThumbsStrip');
+      if (!strip) return;
+      strip.innerHTML = previewPageFiles.map((imgName, i) => `
+        <button data-preview-index="${i}" onclick="selectPreviewPage(${i})" title="Page ${i + 1} (${imgName})"
+          class="shrink-0 w-[62px] rounded-lg border border-[#E4E4E7] bg-white overflow-hidden hover:border-indigo-400 transition cursor-pointer focus:outline-none">
+          <img src="/api/submissions/${currentSubmissionId}/pages/${imgName}" alt="Page ${i + 1}" class="w-full h-[72px] object-cover object-top pointer-events-none" onerror="this.style.visibility='hidden'">
+          <span class="block text-[10px] font-mono font-bold text-[#52525B] py-1 bg-[#F4F4F5]">P${i + 1}</span>
+        </button>`).join('');
+      selectPreviewPage(0);
+    }
+
+    function selectPreviewPage(i) {
+      if (!previewPageFiles.length) return;
+      previewPageIndex = Math.max(0, Math.min(previewPageFiles.length - 1, i));
+      const imgName = previewPageFiles[previewPageIndex];
+      const img = document.getElementById('pagePreviewImg');
+      if (img) img.src = `/api/submissions/${currentSubmissionId}/pages/${imgName}`;
+      const label = document.getElementById('pagePreviewLabel');
+      if (label) label.innerText = `Page ${previewPageIndex + 1} of ${previewPageFiles.length} · ${imgName}`;
+      document.querySelectorAll('#pageThumbsStrip [data-preview-index]').forEach(btn => {
+        const active = parseInt(btn.dataset.previewIndex, 10) === previewPageIndex;
+        btn.classList.toggle('ring-2', active);
+        btn.classList.toggle('ring-indigo-600', active);
+        btn.classList.toggle('border-indigo-400', active);
       });
+      const activeBtn = document.querySelector(`#pageThumbsStrip [data-preview-index="${previewPageIndex}"]`);
+      if (activeBtn) activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    }
+
+    function stepPreviewPage(delta) {
+      selectPreviewPage(previewPageIndex + delta);
     }
 
     function renderFastJumpPills(questions) {
@@ -865,8 +1336,8 @@
         btn.onclick = () => scrollToQuestion(q.question_no);
         btn.className = `px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold transition active:scale-95 flex items-center gap-1 cursor-pointer shrink-0 ${
           isFlag 
-            ? 'bg-[#FEF2E4] text-[#9A3412] border border-[#FED7AA] hover:bg-[#FDE7D2]' 
-            : 'bg-[#EAE5DC] text-[#57534E] hover:text-[#1C1917] hover:bg-[#DFD9CD] border border-[#D5CEBF]'
+            ? 'bg-[#FFFBEB] text-[#9A3412] border border-[#FED7AA] hover:bg-[#FDE7D2]' 
+            : 'bg-[#F4F4F5] text-[#52525B] hover:text-[#18181B] hover:bg-[#E4E4E7] border border-[#E4E4E7]'
         }`;
         btn.innerHTML = `<span>${q.question_no}</span>${isFlag ? '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>' : ''}`;
         pillBar.appendChild(btn);
@@ -892,9 +1363,9 @@
       ['all', 'flagged', 'mcq', 'theory'].forEach(t => {
         const tab = document.getElementById(`tab_${t}`);
         if (t === filterType) {
-          tab.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#292524] text-white shadow-2xs transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap';
+          tab.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#18181B] text-white shadow-2xs transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap';
         } else {
-          tab.className = 'px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#57534E] hover:text-[#1C1917] transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap';
+          tab.className = 'px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#52525B] hover:text-[#18181B] transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap';
         }
       });
 
@@ -920,7 +1391,7 @@
 
       if (filteredQuestions.length === 0) {
         qContainer.innerHTML = `
-          <div class="surface-card rounded-2xl p-10 text-center text-[#78716C]">
+          <div class="surface-card rounded-2xl p-10 text-center text-[#71717A]">
             <p class="text-sm font-medium">No questions match the current filter (${currentFilter}).</p>
           </div>
         `;
@@ -928,29 +1399,46 @@
       }
 
       filteredQuestions.forEach(q => {
-        const isFlagged = q.flag === 'recheck_recommended' || q.flag === 'low_ocr_confidence_review';
+        const isLowConf = q.flag === 'low_confidence_review' || q.needs_review;
+        const isFlagged = q.flag === 'recheck_recommended' || q.flag === 'low_ocr_confidence_review' || isLowConf;
         const card = document.createElement('div');
         card.id = `card_q_${q.question_no}`;
         card.className = `surface-card surface-card-interactive rounded-2xl p-5 sm:p-6 space-y-4 ${
           isFlagged ? 'border-[#FDBA74] bg-[#FFF9F3]' : ''
         }`;
 
-        const isBlank = !q.transcribed_answer || q.transcribed_answer.includes('Blank response') || q.transcribed_answer === 'No answer found.';
+        const isStopped = q.flag === 'budget_exceeded' || q.evaluation_stage === 'budget_exceeded' || q.evaluation_stage === 'grader_error' || q.evaluation_stage === 'timeout_fallback';
+        const isBlank = !isStopped && (!q.transcribed_answer || q.transcribed_answer.includes('Blank response') || q.transcribed_answer === 'No answer found.');
 
         // Evaluation Stage Badge
-        let stageBadge = '<span class="bg-[#EAE5DC] text-[#44403C] border border-[#D5CEBF] text-[11px] px-2.5 py-0.5 rounded-full font-mono font-medium">Cascade Evaluated</span>';
-        if (isBlank || q.evaluation_stage === 'blank_response_verified' || q.evaluation_stage === 'unanswered_fast_path') {
-          stageBadge = '<span class="bg-[#EAE5DC] text-[#78716C] border border-[#D5CEBF] text-[11px] px-2.5 py-0.5 rounded-full font-mono font-medium">Unattempted (0 M)</span>';
+        let stageBadge = '<span class="bg-[#F4F4F5] text-[#3F3F46] border border-[#E4E4E7] text-[11px] px-2.5 py-0.5 rounded-full font-mono font-medium">Cascade Evaluated</span>';
+        if (q.evaluation_stage === 'budget_exceeded' || q.flag === 'budget_exceeded') {
+          stageBadge = '<span class="bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA] text-[11px] px-2.5 py-0.5 rounded-full font-mono font-medium">⚠ Stopped at Budget Cap</span>';
+        } else if (q.is_extra || q.evaluation_stage === 'extra_not_counted') {
+          stageBadge = '<span class="bg-[#F4F4F5] text-[#52525B] border border-[#D6D3D1] text-[11px] px-2.5 py-0.5 rounded-full font-mono font-semibold">EXTRA (0 counted toward total)</span>';
+        } else if (q.evaluation_stage === 'grader_error' || q.evaluation_stage === 'timeout_fallback') {
+          stageBadge = '<span class="bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA] text-[11px] px-2.5 py-0.5 rounded-full font-mono font-medium">⚠ Incomplete Evaluation</span>';
+        } else if (isBlank || q.evaluation_stage === 'blank_response_verified' || q.evaluation_stage === 'unanswered_fast_path' || q.evaluation_stage === 'not_attempted') {
+          stageBadge = '<span class="bg-[#F4F4F5] text-[#71717A] border border-[#E4E4E7] text-[11px] px-2.5 py-0.5 rounded-full font-mono font-medium">Not Attempted (0 M)</span>';
+        } else if (q.evaluation_stage === 'blind_not_found') {
+          stageBadge = '<span class="bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA] text-[11px] px-2.5 py-0.5 rounded-full font-mono font-medium">⚠ Not Found on Mapped Pages</span>';
+        } else if (q.evaluation_stage === 'requires_human_review') {
+          stageBadge = '<span class="bg-[#FFFBEB] text-[#92400E] border border-[#FDE68A] text-[11px] px-2.5 py-0.5 rounded-full font-mono font-medium">⚠ Requires Human Review</span>';
+        } else if (q.evaluation_stage === 'aam_consistency_verified') {
+          stageBadge = '<span class="bg-[#EEF2FF] text-[#4338CA] border border-[#C7D2FE] text-[11px] px-2.5 py-0.5 rounded-full font-mono font-medium">✓ Consistency Verified</span>';
         } else if (q.evaluation_stage === 'deterministic_key_verified') {
           stageBadge = '<span class="bg-[#ECFDF5] text-[#166534] border border-[#A7F3D0] text-[11px] px-2.5 py-0.5 rounded-full font-mono font-medium">Verified Against Answer Key</span>';
         } else if (q.evaluation_stage === 'arbitrated') {
           stageBadge = '<span class="bg-[#EEF2FF] text-[#4338CA] border border-[#C7D2FE] text-[11px] px-2.5 py-0.5 rounded-full font-mono font-medium">⚖ Conflict Arbitrated</span>';
         }
 
-        // Diagram / VLM Badge
+        // Diagram / OR Best-of Badges
         let diagramBadge = '';
         if (q.verification_status === 'diagram_evaluated' || (q.transcribed_answer && q.transcribed_answer.includes('Diagram'))) {
           diagramBadge = '<span class="bg-[#F0FDF4] text-[#166534] border border-[#BBF7D0] text-[10px] px-2.5 py-0.5 rounded-full font-mono font-semibold">VLM: UML DIAGRAM</span>';
+        }
+        if (q.arbitration_note && q.arbitration_note.includes('OR Best-of')) {
+          diagramBadge += '<span class="bg-[#EEF2FF] text-[#4338CA] border border-[#C7D2FE] text-[10px] px-2.5 py-0.5 rounded-full font-mono font-semibold">★ Max OR Selected</span>';
         }
 
         // Atomic Criteria Breakdown
@@ -958,9 +1446,9 @@
         if (q.atomic_breakdown && q.atomic_breakdown.length > 0) {
           atomicHtml = `
             <div class="space-y-2 pt-1">
-              <div class="text-[11px] font-bold text-[#57534E] uppercase tracking-wider flex items-center justify-between">
+              <div class="text-[11px] font-bold text-[#52525B] uppercase tracking-wider flex items-center justify-between">
                 <span>Atomic Rubric Verification</span>
-                <span class="text-[10px] font-mono font-normal text-[#78716C]">Graded against Benchmark Rubric</span>
+                <span class="text-[10px] font-mono font-normal text-[#71717A]">Graded against Benchmark Rubric</span>
               </div>
               <div class="space-y-2">
                 ${q.atomic_breakdown.map(pred => {
@@ -968,20 +1456,21 @@
                   const isPartial = !pred.passed && earned > 0;
                   const cardCls = pred.passed ? 'bg-[#F0FDF4] border-[#BBF7D0]' : (isPartial ? 'bg-[#FFFBEB] border-[#FDE68A]' : 'bg-[#FFF1F2] border-[#FECDD3]');
                   const iconCls = pred.passed ? 'bg-[#15803D] text-white' : (isPartial ? 'bg-[#D97706] text-white' : 'bg-[#E11D48] text-white');
-                  const badgeCls = pred.passed ? 'bg-[#DCFCE7] text-[#166534]' : (isPartial ? 'bg-[#FEF3C7] text-[#92400E]' : 'bg-[#EAE5DC] text-[#78716C]');
+                  const badgeCls = pred.passed ? 'bg-[#DCFCE7] text-[#166534]' : (isPartial ? 'bg-[#FEF3C7] text-[#92400E]' : 'bg-[#F4F4F5] text-[#71717A]');
                   const borderCls = pred.passed ? 'border-[#22C55E]' : (isPartial ? 'border-[#F59E0B]' : 'border-[#F43F5E]');
                   return `
-                  <div class="text-xs p-3 rounded-xl border ${cardCls} text-[#1C1917]">
+                  <div class="text-xs p-3 rounded-xl border ${cardCls} text-[#18181B]">
                     <div class="flex items-start justify-between gap-2">
                       <span class="font-semibold flex items-start gap-2">
                         <span class="inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] mt-0.5 shrink-0 ${iconCls} font-bold">${pred.passed ? '✓' : (isPartial ? '~' : '✕')}</span>
-                        <span><span class="font-mono text-[11px] text-[#78716C]">[${pred.predicate_id}]</span> ${pred.description}</span>
+                        <span><span class="font-mono text-[11px] text-[#71717A]">[${pred.predicate_id}]</span> ${pred.description}</span>
                       </span>
                       <span class="text-[11px] font-mono font-bold shrink-0 px-2 py-0.5 rounded-md ${badgeCls}">
                         ${(earned > 0 ? '+' + earned : '0') + ' / ' + pred.weight + ' M'}
                       </span>
                     </div>
-                    ${pred.evidence_text ? `<p class="font-mono text-[11px] text-[#57534E] mt-2 pl-3 border-l-2 ${borderCls}">Evidence: "${pred.evidence_text}"</p>` : ''}
+                    ${pred.evidence_text ? `<p class="font-mono text-[11px] text-[#52525B] mt-2 pl-3 border-l-2 ${borderCls}">Evidence: "${pred.evidence_text}"</p>` : ''}
+                    ${pred.deduction_explanation ? `<p class="font-mono text-[11px] text-[#991B1B] mt-1 pl-3 border-l-2 border-[#FCA5A5]">Deduction: ${pred.deduction_explanation}</p>` : ''}
                   </div>
                 `;}).join('')}
               </div>
@@ -993,41 +1482,59 @@
         let benchmarkKeyHtml = '';
         if (q.correct_model_answer) {
           benchmarkKeyHtml = `
-            <div class="text-xs bg-[#EEF2FF] border border-[#C7D2FE] rounded-xl px-3.5 py-2.5 text-[#1C1917] flex flex-wrap items-baseline gap-2">
+            <div class="text-xs bg-[#EEF2FF] border border-[#C7D2FE] rounded-xl px-3.5 py-2.5 text-[#18181B] flex flex-wrap items-baseline gap-2">
               <span class="text-indigo-800 font-semibold font-mono text-[11px] whitespace-nowrap">Benchmark Rubric Key:</span>
-              <span class="text-[#1C1917] font-semibold">${q.correct_model_answer}</span>
+              <span class="text-[#18181B] font-semibold">${q.correct_model_answer}</span>
             </div>
           `;
         }
 
         const isReviewed = q.teacher_final_marks !== null && q.teacher_final_marks !== undefined;
+        // Student explainer + re-check (approved papers only; hidden from teachers)
+        const missedPreds = (q.atomic_breakdown || []).filter(p => !p.passed).map(p => p.description).slice(0, 3);
+        const studentActionsHtml = (currentRole === 'student') ? `
+          <div class="pt-3 border-t border-[#E4E4E7] space-y-2">
+            ${missedPreds.length ? `<p class="text-[11px] text-[#71717A]"><span class="font-bold text-[#18181B]">To earn full marks, cover:</span> ${missedPreds.map(escapeHtml).join(' · ')}</p>` : '<p class="text-[11px] text-emerald-700 font-semibold">All rubric criteria met for this question.</p>'}
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] text-[#71717A]">Think a mark is wrong? Ask your examiner to re-check.</span>
+              <button onclick="requestRecheck('${q.question_no}')" class="px-3 py-1.5 rounded-lg bg-[#F4F4F5] hover:bg-[#E4E4E7] text-[#18181B] text-[11px] font-semibold active:scale-95 transition cursor-pointer">Request re-check</button>
+            </div>
+          </div>` : '';
+        const pageNums = Array.isArray(q.page_numbers) ? q.page_numbers : [];
+        const allPageFiles = (currentResultsData && currentResultsData.page_files) ? currentResultsData.page_files : [];
+        const qPagesHtml = pageNums.map(pn => {
+          const fname = allPageFiles[pn - 1];
+          if (!fname) return `<span class="text-[10px] px-2 py-0.5 rounded-md bg-[#F4F4F5] text-[#52525B] font-mono">Page ${pn}</span>`;
+          return `<button onclick="openLightboxWithImage('/api/submissions/${currentSubmissionId}/pages/${fname}', 'Page ${pn} (${fname})')" class="text-[10px] px-2 py-0.5 rounded-md bg-[#EEF2FF] hover:bg-[#E0E7FF] text-indigo-800 border border-[#C7D2FE] font-mono font-semibold transition cursor-pointer">Page ${pn}</button>`;
+        }).join('');
 
         card.innerHTML = `
           <!-- Card Header -->
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#D8D1C2] pb-3.5">
-            <div class="flex items-center gap-2.5">
-              <span class="text-xs font-mono font-bold text-indigo-800 bg-[#EAE5DC] px-3 py-1 rounded-lg border border-[#D5CEBF]">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E4E7] pb-3.5">
+            <div class="flex items-center flex-wrap gap-2">
+              <span class="text-xs font-mono font-bold text-indigo-800 bg-[#F4F4F5] px-3 py-1 rounded-lg border border-[#E4E4E7]">
                 Question ${q.question_no}
               </span>
-              <span class="text-xs text-[#78716C] font-medium">(Max: ${q.max_marks} marks)</span>
+              <span class="text-xs text-[#71717A] font-medium">(Max: ${q.max_marks} marks)</span>
+              ${qPagesHtml}
               ${isReviewed ? '<span class="text-[11px] px-2.5 py-0.5 bg-[#ECFDF5] text-[#166534] border border-[#A7F3D0] rounded-full font-semibold font-mono">✓ Reviewed</span>' : ''}
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
               ${diagramBadge}
               ${stageBadge}
-              <span class="text-[11px] px-2.5 py-0.5 rounded-full font-mono font-semibold ${isFlagged ? 'bg-[#FEF2E4] text-[#9A3412] border border-[#FED7AA]' : 'bg-[#EAE5DC] text-[#57534E] border border-[#D5CEBF]'}">
-                ${q.flag === 'low_ocr_confidence_review' ? '⚠ OCR Review' : (isFlagged ? '⚠ Discrepancy Flag' : 'Aligned')}
+              <span class="text-[11px] px-2.5 py-0.5 rounded-full font-mono font-semibold ${isStopped ? 'bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA]' : (isLowConf ? 'bg-[#FFF1F2] text-[#9F1239] border border-[#FECDD3]' : (isFlagged ? 'bg-[#FFFBEB] text-[#9A3412] border border-[#FED7AA]' : 'bg-[#F4F4F5] text-[#52525B] border border-[#E4E4E7]'))}">
+                ${isStopped ? '⚠ Stopped (Budget/Error)' : (isLowConf ? `⚠ Low Confidence (${Math.round((q.ocr_confidence || 0) * 100)}%)` : (q.flag === 'low_ocr_confidence_review' ? '⚠ OCR Review' : (isFlagged ? '⚠ Discrepancy Flag' : 'Aligned')))}
               </span>
             </div>
           </div>
 
           <!-- Score Comparator -->
-          <div class="grid grid-cols-2 gap-3.5 text-xs bg-[#EFEBE2] p-3.5 rounded-xl border border-[#D8D1C2]">
+          <div class="grid grid-cols-2 gap-3.5 text-xs bg-[#F4F4F5] p-3.5 rounded-xl border border-[#E4E4E7]">
             <div>
-              <span class="text-[#78716C] block text-[10px] uppercase font-bold tracking-wider mb-0.5">Teacher's Initial</span>
-              <strong class="text-[#1C1917] text-base font-extrabold">${q.original_marks} marks</strong>
+              <span class="text-[#71717A] block text-[10px] uppercase font-bold tracking-wider mb-0.5">Teacher's Initial</span>
+              <strong class="text-[#18181B] text-base font-extrabold">${q.original_marks} marks</strong>
             </div>
-            <div class="border-l border-[#D5CEBF] pl-3.5">
+            <div class="border-l border-[#E4E4E7] pl-3.5">
               <span class="text-indigo-700 block text-[10px] uppercase font-bold tracking-wider mb-0.5">RevalAI Verified</span>
               <strong class="text-indigo-700 text-base font-extrabold">${q.suggested_marks} marks</strong>
             </div>
@@ -1035,36 +1542,39 @@
 
           <!-- Student Handwriting Snippet -->
           <div class="space-y-1.5">
-            <div class="flex items-center justify-between text-[11px] font-bold text-[#57534E] uppercase tracking-wider">
+            <div class="flex items-center justify-between text-[11px] font-bold text-[#52525B] uppercase tracking-wider">
               <span>Student's Handwritten Response</span>
-              <span class="text-[10px] font-mono text-[#78716C] font-normal">Extracted from script</span>
+              <span class="text-[10px] font-mono text-[#71717A] font-normal">Extracted from script</span>
             </div>
-            ${isBlank ? `
-              <div class="inset-well p-3 rounded-xl text-[#78716C] italic font-mono text-xs">No response submitted for this question in the script (Blank response).</div>
+            ${isStopped ? `
+              <div class="inset-well p-3 rounded-xl text-[#991B1B] bg-[#FEF2F2] font-mono text-xs">${(q.justification || 'Evaluation halted at script cost cap before grading this question.').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
+            ` : (isBlank ? `
+              <div class="inset-well p-3 rounded-xl text-[#71717A] italic font-mono text-xs">No response submitted for this question in the script (Blank response).</div>
             ` : `
-              <div class="inset-well p-3.5 rounded-xl text-[#1C1917] whitespace-pre-wrap font-mono text-xs leading-relaxed">${q.transcribed_answer.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
-            `}
+              <div class="inset-well p-3.5 rounded-xl text-[#18181B] whitespace-pre-wrap font-mono text-xs leading-relaxed">${q.transcribed_answer.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
+            `)}
           </div>
 
           ${benchmarkKeyHtml}
           ${atomicHtml}
 
           <!-- Teacher Accept / Override Controls -->
-          <div class="pt-3.5 border-t border-[#D8D1C2] flex flex-wrap items-center justify-between gap-3 text-xs no-print">
+          <div class="pt-3.5 border-t border-[#E4E4E7] flex flex-wrap items-center justify-between gap-3 text-xs no-print teacher-only">
             <button onclick="acceptMarks('${q.question_no}', ${q.suggested_marks})" class="btn-emerald px-4 py-2 rounded-xl text-white font-semibold transition flex items-center gap-1.5 active:scale-95 cursor-pointer shadow-xs">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
               <span>Accept Verified (${q.suggested_marks} M)</span>
             </button>
 
             <div class="flex items-center gap-1.5">
-              <button onclick="setQuickMark('${q.question_no}', 0.0)" class="px-2.5 py-1.5 rounded-lg bg-[#EAE5DC] hover:bg-[#E3DDD1] text-[#44403C] text-[11px] font-mono font-medium border border-[#D5CEBF] transition cursor-pointer">0 M</button>
-              <button onclick="setQuickMark('${q.question_no}', ${q.max_marks})" class="px-2.5 py-1.5 rounded-lg bg-[#EAE5DC] hover:bg-[#E3DDD1] text-[#44403C] text-[11px] font-mono font-medium border border-[#D5CEBF] transition cursor-pointer">Max</button>
-              <input type="number" step="0.5" min="0" max="${q.max_marks}" id="override_${q.question_no}" value="${q.teacher_final_marks !== null && q.teacher_final_marks !== undefined ? q.teacher_final_marks : q.original_marks}" class="w-16 bg-[#FCFAF7] border border-[#D5CEBF] rounded-lg px-2.5 py-1.5 text-right text-[#1C1917] font-mono font-semibold focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
-              <button onclick="overrideMarks('${q.question_no}')" class="px-3.5 py-1.5 rounded-lg bg-[#292524] hover:bg-[#1C1917] text-white transition font-semibold active:scale-95 shadow-xs cursor-pointer">
+              <button onclick="setQuickMark('${q.question_no}', 0.0)" class="px-2.5 py-1.5 rounded-lg bg-[#F4F4F5] hover:bg-[#E4E4E7] text-[#3F3F46] text-[11px] font-mono font-medium border border-[#E4E4E7] transition cursor-pointer">0 M</button>
+              <button onclick="setQuickMark('${q.question_no}', ${q.max_marks})" class="px-2.5 py-1.5 rounded-lg bg-[#F4F4F5] hover:bg-[#E4E4E7] text-[#3F3F46] text-[11px] font-mono font-medium border border-[#E4E4E7] transition cursor-pointer">Max</button>
+              <input type="number" step="0.5" min="0" max="${q.max_marks}" id="override_${q.question_no}" value="${q.teacher_final_marks !== null && q.teacher_final_marks !== undefined ? q.teacher_final_marks : q.original_marks}" class="w-16 bg-[#FFFFFF] border border-[#E4E4E7] rounded-lg px-2.5 py-1.5 text-right text-[#18181B] font-mono font-semibold focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
+              <button onclick="overrideMarks('${q.question_no}')" class="px-3.5 py-1.5 rounded-lg bg-[#18181B] hover:bg-[#18181B] text-white transition font-semibold active:scale-95 shadow-xs cursor-pointer">
                 Override
               </button>
             </div>
           </div>
+          ${studentActionsHtml}
         `;
         qContainer.appendChild(card);
       });
@@ -1123,13 +1633,13 @@
       if (tab === 'pages') {
         panelPages.classList.remove('hidden');
         panelTranscript.classList.add('hidden');
-        btnTabPages.className = 'text-xs px-3.5 py-1.5 rounded-lg font-semibold bg-[#292524] text-white shadow-xs transition cursor-pointer';
-        btnTabTranscript.className = 'text-xs px-3.5 py-1.5 rounded-lg font-medium text-[#57534E] hover:text-[#1C1917] transition cursor-pointer';
+        btnTabPages.className = 'text-xs px-3.5 py-1.5 rounded-lg font-semibold bg-[#18181B] text-white shadow-xs transition cursor-pointer';
+        btnTabTranscript.className = 'text-xs px-3.5 py-1.5 rounded-lg font-medium text-[#52525B] hover:text-[#18181B] transition cursor-pointer';
       } else {
         panelPages.classList.add('hidden');
         panelTranscript.classList.remove('hidden');
-        btnTabTranscript.className = 'text-xs px-3.5 py-1.5 rounded-lg font-semibold bg-[#292524] text-white shadow-xs transition cursor-pointer';
-        btnTabPages.className = 'text-xs px-3.5 py-1.5 rounded-lg font-medium text-[#57534E] hover:text-[#1C1917] transition cursor-pointer';
+        btnTabTranscript.className = 'text-xs px-3.5 py-1.5 rounded-lg font-semibold bg-[#18181B] text-white shadow-xs transition cursor-pointer';
+        btnTabPages.className = 'text-xs px-3.5 py-1.5 rounded-lg font-medium text-[#52525B] hover:text-[#18181B] transition cursor-pointer';
       }
     }
 
@@ -1143,8 +1653,8 @@
     let currentLightboxIndex = 0;
 
     function openFullscreenPreview() {
-      if (!currentResultsData || !currentResultsData.page_files || currentResultsData.page_files.length === 0) return;
-      openLightboxWithImage(`/api/submissions/${currentSubmissionId}/pages/${currentResultsData.page_files[0]}`, 'Script Page 1');
+      if (!previewPageFiles.length) return;
+      openLightboxWithImage(`/api/submissions/${currentSubmissionId}/pages/${previewPageFiles[previewPageIndex]}`, `Page ${previewPageIndex + 1}`);
     }
 
     function openLightboxWithImage(imgUrl, title) {
@@ -1207,10 +1717,10 @@
     function showToast(msg, type = "info") {
       const container = document.getElementById('toastContainer');
       const toast = document.createElement('div');
-      toast.className = `px-4 py-2.5 rounded-xl text-xs font-semibold shadow-md flex items-center gap-2 border transition-all duration-300 transform translate-y-2 opacity-0 pointer-events-auto bg-[#F8F6F1] text-[#1C1917] ${
+      toast.className = `px-4 py-2.5 rounded-xl text-xs font-semibold shadow-md flex items-center gap-2 border transition-all duration-300 transform translate-y-2 opacity-0 pointer-events-auto bg-[#FAFAFA] text-[#18181B] ${
         type === 'error' 
           ? 'bg-[#FFF1F2] text-[#9F1239] border-[#FECDD3]' 
-          : (type === 'success' ? 'bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]' : 'bg-[#F8F6F1] text-[#1C1917] border-[#D8D1C2]')
+          : (type === 'success' ? 'bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]' : 'bg-[#FAFAFA] text-[#18181B] border-[#E4E4E7]')
       }`;
       toast.innerHTML = `<span>${type === 'error' ? '✕' : (type === 'success' ? '✓' : 'ℹ')}</span><span>${msg}</span>`;
       container.appendChild(toast);
@@ -1224,6 +1734,1340 @@
         setTimeout(() => toast.remove(), 300);
       }, 3500);
     }
+
+    // =========================================================================
+    // Saved Papers & Analytics Library (DB-backed)
+    // =========================================================================
+    let currentLibraryPaperId = null;
+
+    function showLibrary() {
+      document.getElementById('uploadSection').classList.add('hidden');
+      document.getElementById('progressSection').classList.add('hidden');
+      document.getElementById('resultsSection').classList.add('hidden');
+      document.getElementById('librarySection').classList.remove('hidden');
+      if (pollInterval) { clearInterval(pollInterval); pollInterval = null; }
+      setActiveNav('library');
+      setBreadcrumb('Teacher', 'Saved Papers & Analytics');
+      closeMobileSidebar();
+      loadLibrary();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function fmtMarks(v) { return (v === null || v === undefined) ? '--' : v; }
+
+    async function loadLibrary() {
+      const search = (document.getElementById('libSearch')?.value || '').trim();
+      const q = search ? `?search=${encodeURIComponent(search)}&limit=200` : '?limit=200';
+      try {
+        const [ovRes, papersRes, qRes, predRes, ovrRes, costRes] = await Promise.all([
+          fetch('/api/analytics/overview'),
+          fetch(`/api/analytics/papers${q}`),
+          fetch('/api/analytics/questions'),
+          fetch('/api/analytics/predicates'),
+          fetch('/api/analytics/overrides'),
+          fetch('/api/analytics/costs'),
+        ]);
+        const ov = await ovRes.json();
+        const papersData = await papersRes.json();
+        const qData = await qRes.json();
+        const predData = await predRes.json().catch(() => ({}));
+        const ovrData = await ovrRes.json().catch(() => ({}));
+        const costData = await costRes.json().catch(() => ({}));
+
+        document.getElementById('libPaperCount').innerText = ov.papers ?? '--';
+        document.getElementById('libEvalCount').innerText = `${ov.evaluations ?? 0} evaluations`;
+        document.getElementById('libAvgDelta').innerText = ov.avg_abs_delta != null ? `±${Number(ov.avg_abs_delta).toFixed(1)}` : '--';
+        document.getElementById('libFlagged').innerText = ov.flagged_questions_best ?? '--';
+        document.getElementById('libCost').innerText = ov.total_cost_usd != null ? `$${Number(ov.total_cost_usd).toFixed(2)}` : '--';
+        if (typeof updateNavBadges === 'function') updateNavBadges(ov.pending_approvals || 0, ov.open_recheck_flags || 0);
+
+        // Δ histogram (vertical bars, AdminCN mini-chart style)
+        const histDiv = document.getElementById('libDeltaHistogram');
+        if (histDiv) {
+          const hist = ov.delta_histogram || {};
+          const entries = Object.entries(hist);
+          const maxCount = Math.max(1, ...entries.map(([, v]) => v || 0));
+          histDiv.innerHTML = entries.length ? `
+            <div class="flex items-end gap-2 h-[120px]">
+              ${entries.map(([label, count]) => {
+                const h = Math.max(4, Math.round(((count || 0) / maxCount) * 96));
+                const danger = label === '5+' || label === '3-5';
+                return `<div class="flex-1 flex flex-col items-center justify-end gap-1.5 h-full">
+                  <span class="font-mono text-[11px] font-bold text-[#18181B]">${count || 0}</span>
+                  <div class="w-full max-w-[44px] rounded-t-lg ${danger ? 'bg-rose-500' : 'bg-indigo-500'} transition-all duration-500" style="height:${h}px"></div>
+                  <span class="font-mono text-[10px] text-[#71717A]">${escapeHtml(label)}</span>
+                </div>`;
+              }).join('')}
+            </div>
+            <p class="text-[11px] text-[#71717A] mt-3">Most papers should sit in the left (small-Δ) buckets. Tall right-side bars = systematic grading gaps to investigate.</p>
+          ` : '<p class="text-[#71717A] text-xs">No discrepancy data yet.</p>';
+        }
+
+        // Approval donut (approved-best / total-best)
+        const donutDiv = document.getElementById('libApprovalDonut');
+        const donutTxt = document.getElementById('libApprovalDonutText');
+        if (donutDiv) {
+          const tot = ov.total_best || 0;
+          const appr = ov.approved_best || 0;
+          const pct = tot > 0 ? Math.round((appr / tot) * 100) : 0;
+          const r = 52, c = 2 * Math.PI * r;
+          const off = c - (c * pct) / 100;
+          donutDiv.innerHTML = `
+            <svg width="132" height="132" viewBox="0 0 132 132">
+              <circle cx="66" cy="66" r="${r}" fill="none" stroke="#F4F4F5" stroke-width="13"/>
+              <circle cx="66" cy="66" r="${r}" fill="none" stroke="#10B981" stroke-width="13" stroke-linecap="round"
+                stroke-dasharray="${c}" stroke-dashoffset="${off}" transform="rotate(-90 66 66)"/>
+              <text x="66" y="64" text-anchor="middle" font-size="24" font-weight="800" fill="currentColor">${pct}%</text>
+              <text x="66" y="84" text-anchor="middle" font-size="10" fill="#71717A">approved</text>
+            </svg>`;
+          if (donutTxt) donutTxt.innerText = `${appr} of ${tot} best results published to students`;
+        }
+
+        const subjDiv = document.getElementById('libBySubject');
+        const subjList = ov.by_subject || [];
+        const maxSubjDelta = Math.max(1, ...subjList.map(s => s.avg_abs_delta || 0));
+        subjDiv.innerHTML = subjList.length ? subjList.map(s => {
+          const pct = Math.round(((s.avg_abs_delta || 0) / maxSubjDelta) * 100);
+          return `
+          <div class="bg-[#FFFFFF] border border-[#E4E4E7] rounded-lg px-3 py-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-[#18181B] truncate">${escapeHtml(s.subject || 'Unknown')}</span>
+              <span class="font-mono text-[#52525B] shrink-0">${s.papers} papers · Δ ±${s.avg_abs_delta != null ? Number(s.avg_abs_delta).toFixed(1) : '--'}</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-[#F4F4F5] mt-2 overflow-hidden"><div class="h-full rounded-full bg-indigo-500 transition-all duration-500" style="width:${pct}%"></div></div>
+            <div class="font-mono text-[10px] text-[#71717A] mt-1">Teacher avg ${s.avg_original != null ? Number(s.avg_original).toFixed(1) : '--'} · AI avg ${s.avg_suggested != null ? Number(s.avg_suggested).toFixed(1) : '--'}</div>
+          </div>`;
+        }).join('') : '<p class="text-[#71717A]">No subjects yet.</p>';
+
+        const worst = [...(qData.questions || [])].sort((a, b) => (b.avg_abs_delta || 0) - (a.avg_abs_delta || 0)).slice(0, 8);
+        const maxQDelta = Math.max(0.1, ...worst.map(q => q.avg_abs_delta || 0));
+        const qDiv = document.getElementById('libByQuestion');
+        qDiv.innerHTML = worst.length ? worst.map(q => {
+          const pct = Math.round(((q.avg_abs_delta || 0) / maxQDelta) * 100);
+          return `
+          <div class="bg-[#FFFFFF] border border-[#E4E4E7] rounded-lg px-3 py-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono font-bold text-indigo-800">Q${escapeHtml(q.question_no)}</span>
+              <span class="font-mono text-[#52525B]">Δ ±${q.avg_abs_delta != null ? Number(q.avg_abs_delta).toFixed(1) : '--'} · n=${q.n}</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-[#F4F4F5] mt-2 overflow-hidden"><div class="h-full rounded-full bg-amber-500 transition-all duration-500" style="width:${pct}%"></div></div>
+            <div class="font-mono text-[10px] text-[#71717A] mt-1">Teacher avg ${fmtMarks(q.avg_orig)} vs AI avg ${fmtMarks(q.avg_sugg)}</div>
+          </div>`;
+        }).join('') : '<p class="text-[#71717A]">No question data yet.</p>';
+
+        // --- Weakest predicates (heatmap bars) ---
+        const predDiv = document.getElementById('libPredicates');
+        const preds = (predData.predicates || []).slice(0, 8);
+        if (predDiv) {
+          predDiv.innerHTML = preds.length ? preds.map(pr => {
+            const pct = Math.round(((pr.avg_fraction ?? 0)) * 100);
+            const barCls = pct >= 80 ? 'bg-emerald-500' : (pct >= 50 ? 'bg-amber-500' : 'bg-rose-500');
+            return `
+            <div class="bg-[#FFFFFF] border border-[#E4E4E7] rounded-lg px-3 py-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono font-bold text-[#18181B] truncate">${escapeHtml(pr.predicate_id || '?')}</span>
+                <span class="font-mono text-[#52525B] shrink-0">${pct}% pass · n=${pr.n}</span>
+              </div>
+              <div class="h-1.5 rounded-full bg-[#F4F4F5] mt-2 overflow-hidden"><div class="h-full rounded-full ${barCls} transition-all duration-500" style="width:${pct}%"></div></div>
+              <div class="text-[11px] text-[#71717A] mt-1 truncate">${escapeHtml(pr.description || '')}</div>
+            </div>`;
+          }).join('') : '<p class="text-[#71717A]">No predicate data yet.</p>';
+        }
+
+        // --- Rubric watchlist (most overridden) ---
+        const ovrDiv = document.getElementById('libOverrides');
+        const ovrList = ovrData.overrides || [];
+        if (ovrDiv) {
+          ovrDiv.innerHTML = ovrList.length ? ovrList.slice(0, 8).map(o => `
+            <div class="flex items-center justify-between gap-2 bg-[#FFFFFF] border border-[#E4E4E7] rounded-lg px-3 py-2.5">
+              <span class="font-mono font-bold text-[#18181B]">Q${escapeHtml(o.question_no)}</span>
+              <span class="font-mono text-[#52525B]">${o.overrides} overrides · ${o.accepts || 0} accepted</span>
+            </div>`).join('') : '<p class="text-[#71717A]">No overrides recorded yet.</p>';
+        }
+
+        // --- Costs by subject ---
+        const costDiv = document.getElementById('libCosts');
+        const costList = costData.by_subject || [];
+        if (costDiv) {
+          const maxCost = Math.max(0.01, ...costList.map(c => c.total_cost || 0));
+          costDiv.innerHTML = costList.length ? costList.map(c => {
+            const pct = Math.round(((c.total_cost || 0) / maxCost) * 100);
+            return `
+            <div class="bg-[#FFFFFF] border border-[#E4E4E7] rounded-lg px-3 py-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-semibold text-[#18181B] truncate">${escapeHtml(c.subject || 'Unknown')}</span>
+                <span class="font-mono text-[#52525B] shrink-0">$${Number(c.total_cost || 0).toFixed(3)} · avg $${Number(c.avg_cost || 0).toFixed(3)}</span>
+              </div>
+              <div class="h-1.5 rounded-full bg-[#F4F4F5] mt-2 overflow-hidden"><div class="h-full rounded-full bg-emerald-500 transition-all duration-500" style="width:${pct}%"></div></div>
+              <div class="font-mono text-[10px] text-[#71717A] mt-1">${c.evaluations} evaluations</div>
+            </div>`;
+          }).join('') : '<p class="text-[#71717A]">No cost data yet.</p>';
+        }
+
+        // --- Triage sorting ---
+        let papersToRender = papersData.papers || [];
+        const sortMode = document.getElementById('libSort')?.value || 'recent';
+        if (sortMode === 'delta') {
+          papersToRender = [...papersToRender].sort((a, b) => {
+            const da = Math.abs(((a.best || {}).suggested_total ?? 0) - ((a.best || {}).original_total ?? 0));
+            const db = Math.abs(((b.best || {}).suggested_total ?? 0) - ((b.best || {}).original_total ?? 0));
+            return db - da;
+          });
+        } else if (sortMode === 'name') {
+          papersToRender = [...papersToRender].sort((a, b) => String(a.student_name || '').localeCompare(String(b.student_name || '')));
+        }
+
+        renderLibraryPapers(papersToRender);
+        loadFlags();
+      } catch (e) {
+        document.getElementById('libPapersTable').innerHTML = '<p class="p-6 text-center text-rose-600 text-sm">Failed to load saved papers.</p>';
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    let libSelectedEvals = new Set();
+
+    function renderLibraryPapers(papers) {
+      const table = document.getElementById('libPapersTable');
+      if (!papers.length) {
+        table.innerHTML = '<p class="p-6 text-center text-[#71717A] text-sm">No saved papers yet. Evaluate a paper and it will appear here permanently.</p>';
+        return;
+      }
+      libSelectedEvals = new Set();
+      updateBatchApproveBtn();
+      const rows = papers.map(p => {
+        const best = p.best || {};
+        const latest = p.latest || {};
+        const delta = (best.suggested_total != null && best.original_total != null) ? (best.suggested_total - best.original_total) : null;
+        const deltaTxt = delta == null ? '--' : ((delta >= 0 ? '+' : '') + Number(delta).toFixed(1));
+        const deltaCls = delta != null && Math.abs(delta) >= 0.5 ? 'text-[#C2410C]' : 'text-[#18181B]';
+        const appr = best.approval_status || 'draft';
+        const apprBadge = appr === 'approved'
+          ? '<span class="ml-2 px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold">APPROVED</span>'
+          : (appr === 'pending' ? '<span class="ml-2 px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold">PENDING</span>' : '<span class="ml-2 px-2 py-0.5 rounded-full bg-[#F4F4F5] text-[#52525B] border border-[#E4E4E7] text-[10px] font-bold">DRAFT</span>');
+        const bestId = best.evaluation_id;
+        return `
+        <tr class="border-b border-[#F4F4F5] hover:bg-[#FFFFFF]">
+          <td class="px-3 py-3 text-center">
+            ${bestId ? `<input type="checkbox" class="lib-row-check accent-indigo-600 w-4 h-4 cursor-pointer" data-evalid="${bestId}" onchange="onLibSelectionChange()">` : ''}
+          </td>
+          <td class="px-4 py-3">
+            <div class="font-semibold text-[#18181B] text-xs">${escapeHtml(p.student_name || '—')}${apprBadge}</div>
+            <div class="font-mono text-[11px] text-[#71717A]">${escapeHtml(p.usn || '')} · ${escapeHtml(p.submission_id)}</div>
+          </td>
+          <td class="px-4 py-3 text-xs text-[#3F3F46]">${escapeHtml(p.subject || '—')}</td>
+          <td class="px-4 py-3 text-center font-mono text-xs text-[#52525B]">${p.page_count ?? '--'}</td>
+          <td class="px-4 py-3 text-center">
+            <div class="font-mono text-xs"><span class="text-[#71717A]">T:</span> <b>${fmtMarks(best.original_total)}</b> <span class="text-indigo-700">AI:</span> <b class="text-indigo-700">${fmtMarks(best.suggested_total)}</b></div>
+            <div class="font-mono text-[11px] ${deltaCls}">Δ ${deltaTxt} · final ${fmtMarks(best.final_total)}</div>
+          </td>
+          <td class="px-4 py-3 text-center font-mono text-xs text-[#52525B]">${p.evaluations_count ?? 0}</td>
+          <td class="px-4 py-3 text-right whitespace-nowrap">
+            <button onclick="openPaper('${p.submission_id}')" class="px-3 py-1.5 rounded-lg bg-[#18181B] hover:bg-black text-white text-[11px] font-semibold active:scale-95 transition">Open / Versions</button>
+            <button onclick="reevaluatePaper('${p.submission_id}')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold active:scale-95 transition">Re-evaluate</button>
+          </td>
+        </tr>`;
+      }).join('');
+      table.innerHTML = `
+        <table class="w-full text-left">
+          <thead><tr class="bg-[#F4F4F5] text-[11px] uppercase tracking-wider text-[#52525B]">
+            <th class="px-3 py-2.5 font-bold text-center"><input type="checkbox" id="libSelectAll" class="accent-indigo-600 w-4 h-4 cursor-pointer" onchange="toggleLibSelectAll(this.checked)"></th>
+            <th class="px-4 py-2.5 font-bold">Student</th><th class="px-4 py-2.5 font-bold">Subject</th>
+            <th class="px-4 py-2.5 font-bold text-center">Pages</th><th class="px-4 py-2.5 font-bold text-center">Best Result (T/AI/Δ)</th>
+            <th class="px-4 py-2.5 font-bold text-center">Versions</th><th class="px-4 py-2.5 font-bold text-right">Actions</th>
+          </tr></thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+    }
+
+    function onLibSelectionChange() {
+      libSelectedEvals = new Set(
+        [...document.querySelectorAll('.lib-row-check:checked')].map(cb => parseInt(cb.dataset.evalid, 10))
+      );
+      updateBatchApproveBtn();
+    }
+
+    function toggleLibSelectAll(checked) {
+      document.querySelectorAll('.lib-row-check').forEach(cb => { cb.checked = checked; });
+      onLibSelectionChange();
+    }
+
+    function updateBatchApproveBtn() {
+      const btn = document.getElementById('libBatchApproveBtn');
+      const cnt = document.getElementById('libSelectedCount');
+      if (!btn) return;
+      if (libSelectedEvals.size > 0) {
+        btn.classList.remove('hidden');
+        if (cnt) cnt.innerText = libSelectedEvals.size;
+      } else {
+        btn.classList.add('hidden');
+      }
+    }
+
+    async function batchApproveSelected() {
+      if (!libSelectedEvals.size) return;
+      if (!confirm(`Approve & publish ${libSelectedEvals.size} selected paper(s) for students to view?`)) return;
+      const res = await fetch('/api/analytics/evaluations/batch-approval', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ evaluation_ids: [...libSelectedEvals], status: 'approved', approved_by: 'teacher' }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        showToast(`Approved ${data.updated} paper(s).`, 'success');
+        loadLibrary();
+      } else {
+        showToast('Batch approve failed.', 'error');
+      }
+    }
+
+    async function autoApproveEligible() {
+      if (!confirm('Auto-approve all low-risk results (|Δ| ≤ 1.0 and no review flags) in your subjects? Students will be notified.')) return;
+      try {
+        const res = await fetch('/api/analytics/auto-approve', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ max_delta: 1.0 }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          showToast(`Auto-approved ${data.updated ?? data.candidates ?? 0} eligible result(s).`, 'success');
+          loadLibrary();
+        } else {
+          showToast('Auto-approve failed.', 'error');
+        }
+      } catch (e) {
+        showToast('Auto-approve failed.', 'error');
+      }
+    }
+
+    async function batchReevaluateSubject() {
+      const subject = prompt('Re-evaluate all papers for which subject? (leave blank for all your subjects)');
+      if (subject === null) return;
+      try {
+        const res = await fetch('/api/analytics/papers/batch-reevaluate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ subject: subject.trim() || null }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          showToast(`Queued ${data.count ?? 0} paper(s) for re-evaluation. New versions will be saved on completion.`, 'success');
+        } else {
+          showToast('Batch re-evaluate failed.', 'error');
+        }
+      } catch (e) {
+        showToast('Batch re-evaluate failed.', 'error');
+      }
+    }
+
+    async function exportRegisterCsv() {
+      try {
+        const res = await fetch('/api/analytics/register');
+        const data = await res.json();
+        const qs = data.questions || [];
+        const rows = [['USN', 'Student', 'Subject', 'Final Total', ...qs.map(q => 'Q' + q)]];
+        (data.rows || []).forEach(r => {
+          rows.push([r.usn || '', r.student_name || '', r.subject || '', r.final_total ?? '', ...qs.map(q => (r.marks || {})[q] ?? '')]);
+        });
+        downloadCsv('revalai_class_register.csv', rows);
+        showToast('Exported class register CSV.', 'success');
+      } catch (e) {
+        showToast('Register export failed.', 'error');
+      }
+    }
+
+    async function loadFlags() {
+      const panel = document.getElementById('libFlagsPanel');
+      const wrap = document.getElementById('libFlags');
+      if (!panel || !wrap) return;
+      try {
+        const res = await fetch('/api/analytics/flags?status=open');
+        const data = await res.json();
+        const flags = data.flags || [];
+        if (!flags.length) { panel.classList.add('hidden'); return; }
+        panel.classList.remove('hidden');
+        wrap.innerHTML = flags.map(f => `
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-[#FFFBEB] border border-[#FDE68A] rounded-xl px-4 py-3">
+            <div class="text-xs">
+              <span class="font-mono font-bold text-[#92400E]">${escapeHtml(f.usn || '')}</span>
+              <span class="ml-2 font-semibold text-[#18181B]">Q${escapeHtml(f.question_no)} re-check requested</span>
+              ${f.reason ? `<span class="block text-[11px] text-[#71717A] mt-0.5">“${escapeHtml(f.reason)}”</span>` : ''}
+              <span class="block text-[11px] text-[#A1A1AA] mt-0.5">${escapeHtml((f.created_at || '').replace('T', ' ').slice(0, 16))}</span>
+            </div>
+            <button onclick="resolveFlag(${f.id})" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold active:scale-95 transition">Mark Resolved</button>
+          </div>`).join('');
+      } catch (e) { panel.classList.add('hidden'); }
+    }
+
+    async function resolveFlag(flagId) {
+      const res = await fetch(`/api/analytics/flags/${flagId}/resolve`, { method: 'POST' });
+      if (res.ok) { showToast('Re-check request resolved.', 'success'); loadFlags(); }
+      else showToast('Could not resolve.', 'error');
+    }
+
+    async function loadAuditTrail(evalId) {
+      const wrap = document.getElementById('libAuditTrail');
+      if (!wrap) return;
+      try {
+        const res = await fetch(`/api/analytics/evaluations/${evalId}/reviews`);
+        const data = await res.json();
+        const revs = data.reviews || [];
+        wrap.innerHTML = revs.length ? revs.map(r => `
+          <div class="flex items-start gap-2.5 bg-[#FFFFFF] border border-[#E4E4E7] rounded-lg px-3 py-2.5">
+            <span class="mt-0.5 w-2 h-2 rounded-full ${r.action === 'override' ? 'bg-amber-500' : 'bg-emerald-500'} shrink-0"></span>
+            <div>
+              <span class="font-semibold text-[#18181B]">Q${escapeHtml(r.question_no)} · ${escapeHtml(r.action)}</span>
+              <span class="font-mono text-[#52525B]"> → ${fmtMarks(r.final_marks)} M</span>
+              ${r.override_reason ? `<span class="block text-[11px] text-[#71717A]">${escapeHtml(r.override_reason)}</span>` : ''}
+              <span class="block text-[10px] text-[#A1A1AA]">${escapeHtml((r.created_at || '').replace('T', ' ').slice(0, 16))}</span>
+            </div>
+          </div>`).join('') : '<p class="text-[#71717A]">No teacher actions recorded for this version yet.</p>';
+      } catch (e) {
+        wrap.innerHTML = '<p class="text-rose-600 text-xs">Could not load audit trail.</p>';
+      }
+    }
+
+    async function openPaper(submissionId) {
+      currentLibraryPaperId = submissionId;
+      const detail = document.getElementById('libPaperDetail');
+      detail.classList.remove('hidden');
+      document.getElementById('libDetailTitle').innerText = `Paper ${submissionId}`;
+      document.getElementById('libDetailSub').innerText = 'Loading evaluation versions…';
+      document.getElementById('libVersions').innerHTML = '<p class="text-xs text-[#71717A]">Loading versions…</p>';
+      detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      try {
+        const res = await fetch(`/api/analytics/papers/${submissionId}/evaluations`);
+        const data = await res.json();
+        const evals = data.evaluations || [];
+        document.getElementById('libDetailSub').innerText = `${evals.length} evaluation version(s) · star = saved best result`;
+        document.getElementById('libVersions').innerHTML = evals.length ? evals.map(e => {
+          const appr = e.approval_status || 'draft';
+          const apprBadge = appr === 'approved'
+            ? '<span class="ml-2 px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold">✓ APPROVED</span>'
+            : (appr === 'pending' ? '<span class="ml-2 px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold">◷ PENDING</span>' : '<span class="ml-2 px-2 py-0.5 rounded-full bg-[#F4F4F5] text-[#52525B] text-[10px] font-bold">DRAFT</span>');
+          return `
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-[#FFFFFF] border ${e.is_best ? 'border-indigo-300' : 'border-[#E4E4E7]'} rounded-xl px-4 py-3">
+            <div class="text-xs">
+              <span class="font-mono font-bold text-[#18181B]">v${e.version}</span>
+              ${e.is_best ? '<span class="ml-2 px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-bold">★ BEST</span>' : ''}
+              ${apprBadge}
+              <span class="ml-2 font-mono text-[#52525B]">Teacher ${fmtMarks(e.original_total)} · AI ${fmtMarks(e.suggested_total)} · Final ${fmtMarks(e.final_total)} · ${escapeHtml(e.status || '')}</span>
+              <span class="block text-[11px] text-[#71717A] mt-0.5">${escapeHtml(e.created_at || '').replace('T', ' ').slice(0, 19)}${e.cost_usd != null ? ` · $${Number(e.cost_usd).toFixed(4)}` : ''}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="viewEvaluation(${e.id}, '${submissionId}')" class="px-3 py-1.5 rounded-lg bg-[#F4F4F5] hover:bg-[#E4E4E7] text-[#18181B] text-[11px] font-semibold active:scale-95 transition">View</button>
+              ${e.is_best ? '' : `<button onclick="markBest(${e.id})" class="px-3 py-1.5 rounded-lg bg-[#18181B] hover:bg-[#18181B] text-white text-[11px] font-semibold active:scale-95 transition">Mark as Best</button>`}
+              ${appr === 'approved'
+                ? `<button onclick="setVersionApproval(${e.id}, 'draft')" class="px-3 py-1.5 rounded-lg bg-[#F4F4F5] hover:bg-[#E4E4E7] text-rose-700 text-[11px] font-semibold active:scale-95 transition">Unpublish</button>`
+                : `<button onclick="setVersionApproval(${e.id}, 'approved')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold active:scale-95 transition">Approve &amp; Publish</button>`}
+            </div>
+          </div>`;
+        }).join('') : '<p class="text-xs text-[#71717A]">No evaluations saved for this paper yet.</p>';
+        const bestEval = evals.find(e => e.is_best) || evals[0];
+        if (bestEval) loadAuditTrail(bestEval.id);
+      } catch (e) {
+        document.getElementById('libVersions').innerHTML = '<p class="text-xs text-rose-600">Failed to load versions.</p>';
+      }
+    }
+
+    async function viewEvaluation(evalId, submissionId) {
+      try {
+        const res = await fetch(`/api/analytics/evaluations/${evalId}`);
+        if (!res.ok) throw new Error('load failed');
+        const report = await res.json();
+        currentSubmissionId = submissionId;
+        resultsReturnTo = 'library';
+        document.getElementById('libPaperDetail').classList.add('hidden');
+        showResultsView(report);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (e) {
+        showToast('Could not load that evaluation version.', 'error');
+      }
+    }
+
+    async function markBest(evalId) {
+      const res = await fetch(`/api/analytics/evaluations/${evalId}/best`, { method: 'POST' });
+      if (res.ok) {
+        showToast('Saved as the best result for this paper.', 'success');
+        if (currentLibraryPaperId) openPaper(currentLibraryPaperId);
+        loadLibrary();
+      } else {
+        showToast('Could not mark as best.', 'error');
+      }
+    }
+
+    async function setVersionApproval(evalId, status) {
+      const res = await fetch(`/api/analytics/evaluations/${evalId}/approval`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status, approved_by: 'teacher' }),
+      });
+      if (res.ok) {
+        showToast(status === 'approved' ? 'Approved & published — the student can now view this result.' : 'Unpublished (moved back to draft).', 'success');
+        if (currentLibraryPaperId) openPaper(currentLibraryPaperId);
+        loadLibrary();
+      } else {
+        showToast('Could not update approval status.', 'error');
+      }
+    }
+
+    async function reevaluatePaper(submissionId) {
+      const res = await fetch(`/api/analytics/papers/${submissionId}/reevaluate`, { method: 'POST' });
+      if (res.ok) {
+        showToast('Re-evaluation queued — a new version will be saved when it completes.', 'success');
+        currentSubmissionId = submissionId;
+        document.getElementById('librarySection').classList.add('hidden');
+        document.getElementById('uploadSection').classList.add('hidden');
+        document.getElementById('progressSection').classList.remove('hidden');
+        setActiveNav('upload');
+        pollInterval = setInterval(checkStatus, 1500);
+      } else {
+        showToast('Could not queue re-evaluation.', 'error');
+      }
+    }
+
+    function reevaluateCurrentPaper() {
+      if (currentLibraryPaperId) reevaluatePaper(currentLibraryPaperId);
+    }
+
+    document.getElementById('libSearch')?.addEventListener('input', () => loadLibrary());
+
+    // =========================================================================
+    // Role Dashboards (Teacher / Student), Grid View, Back Navigation, Approval
+    // =========================================================================
+    function setRole(role) {
+      // Role is determined by the signed-in account (server-enforced); the UI
+      // cannot flip a teacher into the student dashboard or vice versa.
+      if (typeof currentUser !== 'undefined' && currentUser) {
+        role = currentUser.role === 'student' ? 'student' : 'teacher';
+      }
+      currentRole = role;
+      document.body.classList.toggle('role-student', role === 'student');
+      const tBtn = document.getElementById('roleTeacherBtn');
+      const sBtn = document.getElementById('roleStudentBtn');
+      const active = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#18181B] text-white shadow-xs transition cursor-pointer';
+      const idle = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-[#52525B] hover:text-[#18181B] transition cursor-pointer';
+      if (tBtn) tBtn.className = role === 'teacher' ? active : idle;
+      if (sBtn) sBtn.className = role === 'student' ? active : idle;
+
+      // Hide all sections, then show the role's home.
+      ['uploadSection', 'progressSection', 'resultsSection', 'librarySection', 'studentSection'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+      if (pollInterval) { clearInterval(pollInterval); pollInterval = null; }
+      if (role === 'student') {
+        document.getElementById('studentSection').classList.remove('hidden');
+        setActiveNav('student');
+        setBreadcrumb('Student', 'My Results');
+        document.getElementById('studentUsnInput')?.focus();
+        closeMobileSidebar();
+      } else {
+        resetToUpload();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ---- Sidebar navigation helpers (AdminCN-style shell) ----
+    function setActiveNav(key) {
+      document.querySelectorAll('#sidebar [data-nav]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.nav === key);
+      });
+    }
+
+    function setBreadcrumb(root, current) {
+      const r = document.getElementById('breadcrumbRoot');
+      const c = document.getElementById('breadcrumbCurrent');
+      if (r) r.innerText = root;
+      if (c) c.innerText = current;
+    }
+
+    function navToTeacher(view) {
+      if (currentRole !== 'teacher') setRole('teacher');
+      if (view === 'library') showLibrary(); else resetToUpload();
+      closeMobileSidebar();
+    }
+
+    function navToFlags() {
+      if (currentRole !== 'teacher') setRole('teacher');
+      showLibrary();
+      setTimeout(() => {
+        const panel = document.getElementById('libFlagsPanel');
+        if (panel && !panel.classList.contains('hidden')) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 350);
+      closeMobileSidebar();
+    }
+
+    function toggleSidebar() {
+      if (window.innerWidth < 1024) {
+        const open = document.body.classList.toggle('sidebar-open');
+        document.getElementById('sidebarOverlay')?.classList.toggle('hidden', !open);
+      } else {
+        const collapsed = document.body.classList.toggle('sidebar-collapsed');
+        localStorage.setItem('revalai-sidebar-collapsed', collapsed ? '1' : '0');
+      }
+    }
+
+    function closeMobileSidebar() {
+      document.body.classList.remove('sidebar-open');
+      document.getElementById('sidebarOverlay')?.classList.add('hidden');
+    }
+
+    function updateNavBadges(pendingCount, openFlagsCount) {
+      const pb = document.getElementById('navPendingBadge');
+      const fb = document.getElementById('navFlagsBadge');
+      if (pb) {
+        if (pendingCount > 0) { pb.innerText = pendingCount; pb.classList.remove('hidden'); }
+        else pb.classList.add('hidden');
+      }
+      if (fb) {
+        if (openFlagsCount > 0) { fb.innerText = openFlagsCount; fb.classList.remove('hidden'); }
+        else fb.classList.add('hidden');
+      }
+    }
+
+    // Restore collapsed-rail preference (desktop) on load
+    if (localStorage.getItem('revalai-sidebar-collapsed') === '1') {
+      document.body.classList.add('sidebar-collapsed');
+    }
+
+    function goBack() {
+      document.getElementById('resultsSection').classList.add('hidden');
+      if (resultsReturnTo === 'student') {
+        document.getElementById('studentSection').classList.remove('hidden');
+      } else if (resultsReturnTo === 'library') {
+        document.getElementById('librarySection').classList.remove('hidden');
+        loadLibrary();
+      } else {
+        resetToUpload();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setViewMode(mode) {
+      currentViewMode = mode;
+      const cardsBtn = document.getElementById('viewCardsBtn');
+      const gridBtn = document.getElementById('viewGridBtn');
+      const active = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#18181B] text-white shadow-xs transition cursor-pointer';
+      const idle = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-[#52525B] hover:text-[#18181B] transition cursor-pointer';
+      if (cardsBtn) cardsBtn.className = mode === 'cards' ? active : idle;
+      if (gridBtn) gridBtn.className = mode === 'grid' ? active : idle;
+      const grid = document.getElementById('questionsGrid');
+      const workspace = document.getElementById('cardsWorkspace');
+      if (mode === 'grid') {
+        renderQuestionsGrid();
+        if (grid) grid.classList.remove('hidden');
+        if (workspace) workspace.classList.add('hidden');
+      } else {
+        if (grid) grid.classList.add('hidden');
+        if (workspace) workspace.classList.remove('hidden');
+      }
+    }
+
+    function renderQuestionsGrid() {
+      const wrap = document.getElementById('questionsGridTable');
+      if (!wrap || !currentResultsData) return;
+      const qs = currentResultsData.questions || [];
+      const rows = qs.map(q => {
+        const final = (q.teacher_final_marks !== null && q.teacher_final_marks !== undefined) ? q.teacher_final_marks : q.suggested_marks;
+        const delta = (q.suggested_marks != null && q.original_marks != null) ? (q.suggested_marks - q.original_marks) : null;
+        const deltaTxt = delta == null ? '--' : ((delta >= 0 ? '+' : '') + Number(delta).toFixed(1));
+        const flagTxt = q.flag === 'budget_exceeded' ? 'Budget stop' : (q.flag === 'low_confidence_review' || q.needs_review ? 'Review' : (q.flag === 'recheck_recommended' ? 'Recheck' : 'Aligned'));
+        const flagCls = flagTxt === 'Budget stop' ? 'text-[#991B1B]' : (flagTxt === 'Aligned' ? 'text-[#52525B]' : 'text-[#9A3412]');
+        return `<tr class="border-b border-[#F4F4F5] hover:bg-[#FFFFFF] cursor-pointer" onclick="setViewMode('cards'); scrollToQuestion('${q.question_no}')">
+          <td class="px-3.5 py-2.5 font-mono font-bold text-indigo-800">Q${escapeHtml(q.question_no)}</td>
+          <td class="px-3.5 py-2.5 text-center font-mono">${fmtMarks(q.max_marks)}</td>
+          <td class="px-3.5 py-2.5 text-center font-mono font-semibold">${fmtMarks(q.original_marks)}</td>
+          <td class="px-3.5 py-2.5 text-center font-mono font-semibold text-indigo-700">${fmtMarks(q.suggested_marks)}</td>
+          <td class="px-3.5 py-2.5 text-center font-mono font-bold text-emerald-700">${fmtMarks(final)}</td>
+          <td class="px-3.5 py-2.5 text-center font-mono ${delta != null && Math.abs(delta) >= 0.5 ? 'text-[#C2410C] font-bold' : ''}">${deltaTxt}</td>
+          <td class="px-3.5 py-2.5 text-center text-[11px] font-semibold ${flagCls}">${flagTxt}</td>
+        </tr>`;
+      }).join('');
+      wrap.innerHTML = `
+        <table class="w-full text-left text-xs">
+          <thead><tr class="bg-[#F4F4F5] text-[11px] uppercase tracking-wider text-[#52525B]">
+            <th class="px-3.5 py-2.5 font-bold">Question</th><th class="px-3.5 py-2.5 font-bold text-center">Max</th>
+            <th class="px-3.5 py-2.5 font-bold text-center">Teacher</th><th class="px-3.5 py-2.5 font-bold text-center">RevalAI</th>
+            <th class="px-3.5 py-2.5 font-bold text-center">Final</th><th class="px-3.5 py-2.5 font-bold text-center">Δ</th>
+            <th class="px-3.5 py-2.5 font-bold text-center">Status</th>
+          </tr></thead>
+          <tbody>${rows || '<tr><td colspan="7" class="px-4 py-6 text-center text-[#71717A]">No questions.</td></tr>'}</tbody>
+        </table>`;
+    }
+
+    function updateApprovalBadge(status) {
+      const badge = document.getElementById('approvalBadge');
+      const btn = document.getElementById('approvePublishBtn');
+      if (!badge) return;
+      if (!status) { badge.classList.add('hidden'); return; }
+      badge.classList.remove('hidden');
+      if (status === 'approved') {
+        badge.className = 'text-xs px-3 py-1 rounded-full font-semibold bg-[#ECFDF5] text-[#166534] border border-[#A7F3D0]';
+        badge.innerText = '✓ Approved & Published';
+        if (btn) btn.classList.add('hidden');
+      } else if (status === 'pending') {
+        badge.className = 'text-xs px-3 py-1 rounded-full font-semibold bg-[#FFF9EB] text-[#92400E] border border-[#FDE68A]';
+        badge.innerText = '◷ Pending Review';
+        if (btn) btn.classList.remove('hidden');
+      } else {
+        badge.className = 'text-xs px-3 py-1 rounded-full font-semibold bg-[#F4F4F5] text-[#52525B] border border-[#E4E4E7]';
+        badge.innerText = 'Draft (not released)';
+        if (btn) btn.classList.remove('hidden');
+      }
+    }
+
+    async function resolveCurrentEvaluation() {
+      if (currentEvaluationId) return currentEvaluationId;
+      if (!currentSubmissionId) return null;
+      try {
+        const res = await fetch(`/api/analytics/papers/${currentSubmissionId}/evaluations`);
+        const data = await res.json();
+        const evs = data.evaluations || [];
+        if (evs.length) {
+          currentEvaluationId = evs[0].id;
+          updateApprovalBadge(evs[0].approval_status || 'draft');
+          return currentEvaluationId;
+        }
+      } catch (e) { /* ignore */ }
+      return null;
+    }
+
+    async function approveCurrentEvaluation() {
+      const evalId = await resolveCurrentEvaluation();
+      if (!evalId) { showToast('No saved evaluation to approve yet. Run the evaluation first.', 'error'); return; }
+      const res = await fetch(`/api/analytics/evaluations/${evalId}/approval`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'approved', approved_by: 'teacher' }),
+      });
+      if (res.ok) {
+        showToast('Approved & published — the student can now view this result.', 'success');
+        updateApprovalBadge('approved');
+      } else {
+        showToast('Could not approve this evaluation.', 'error');
+      }
+    }
+
+    async function loadStudentPapers() {
+      // Students are identified by their session — never a typed USN.
+      const usn = (currentUser && currentUser.usn) || '';
+      const wrap = document.getElementById('studentPapers');
+      const statsWrap = document.getElementById('studentStats');
+      const identityEl = document.getElementById('studentIdentity');
+      if (!usn) {
+        if (wrap) wrap.innerHTML = '<p class="text-sm text-[#71717A]">Sign in as a student to see your results.</p>';
+        return;
+      }
+      if (identityEl) identityEl.innerText = `Signed in as ${usn}${currentUser.display_name ? ' · ' + currentUser.display_name : ''} — your approved results are below.`;
+      if (wrap) wrap.innerHTML = '<p class="text-sm text-[#71717A]">Loading your approved results…</p>';
+      try {
+        const [res, progRes] = await Promise.all([
+          fetch(`/api/analytics/student/${encodeURIComponent(usn)}`),
+          fetch(`/api/analytics/student/${encodeURIComponent(usn)}/progress`).catch(() => null),
+        ]);
+        const data = await res.json();
+        const papers = data.papers || [];
+        const progress = progRes && progRes.ok ? await progRes.json() : null;
+        if (!papers.length) {
+          if (statsWrap) statsWrap.innerHTML = '';
+          wrap.innerHTML = `<div class="bg-[#FFFBEB] border border-[#FDE68A] rounded-xl p-5 text-sm text-[#92400E]">No approved results for <b class="font-mono">${escapeHtml(usn)}</b> yet. Once your examiner reviews and publishes a result, it will appear here with your full script, benchmark answers, and a mark-by-mark explanation.</div>`;
+          return;
+        }
+        // Summary stat cards
+        if (statsWrap) {
+          const finals = papers.map(p => p.final_total).filter(v => v != null);
+          const best = finals.length ? Math.max(...finals) : null;
+          const avg = finals.length ? (finals.reduce((a, b) => a + b, 0) / finals.length) : null;
+          const latest = (progress && progress.timeline && progress.timeline.length)
+            ? [...progress.timeline].sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')))[0]
+            : null;
+          const pctVal = (latest && latest.percentile != null && latest.cohort_size >= 10)
+            ? `${latest.percentile}%`
+            : '--';
+          const pctSub = (latest && latest.cohort_size >= 10)
+            ? `higher than ${latest.percentile}% of ${latest.cohort_size} papers`
+            : (latest && latest.cohort_size ? `only ${latest.cohort_size} papers in cohort` : 'subject cohort');
+          const card = (label, value, sub, accent) => `
+            <div class="bg-[#FFFFFF] border border-[#E4E4E7] rounded-2xl p-4 shadow-xs">
+              <p class="text-[10px] uppercase font-bold tracking-wider text-[#71717A]">${label}</p>
+              <p class="text-[26px] leading-8 font-extrabold mt-1 tnum ${accent || 'text-[#18181B]'}">${value}</p>
+              <p class="text-[11px] text-[#71717A] mt-0.5">${sub}</p>
+            </div>`;
+          statsWrap.innerHTML =
+            card('Approved Papers', papers.length, 'published results') +
+            card('Best Score', best != null ? `${best} / 50` : '--', 'highest final mark', 'text-emerald-700') +
+            card('Average Score', avg != null ? `${Number(avg).toFixed(1)} / 50` : '--', 'mean of approved finals') +
+            card('Latest Percentile', pctVal, pctSub, 'text-indigo-700');
+        }
+        // "New" badges: papers approved after this browser last checked.
+        const lastSeen = localStorage.getItem(`revalai-student-lastseen-${usn}`) || '';
+        const isNew = (p) => !lastSeen || (p.approved_at && p.approved_at > lastSeen);
+
+        let progressHtml = '';
+        if (progress && (progress.weakest_predicates || []).length) {
+          const weakBars = progress.weakest_predicates.slice(0, 5).map(w => {
+            const pct = Math.round(((w.avg_fraction ?? 0)) * 100);
+            const cls = pct >= 80 ? 'bg-emerald-500' : (pct >= 50 ? 'bg-amber-500' : 'bg-rose-500');
+            return `
+            <div class="bg-[#FFFFFF] border border-[#E4E4E7] rounded-lg px-3 py-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono font-bold text-[#18181B] truncate">${escapeHtml(w.predicate_id || '?')}</span>
+                <span class="font-mono text-[#52525B] shrink-0">${pct}% avg</span>
+              </div>
+              <div class="h-1.5 rounded-full bg-[#F4F4F5] mt-2 overflow-hidden"><div class="h-full rounded-full ${cls}" style="width:${pct}%"></div></div>
+              <div class="text-[11px] text-[#71717A] mt-1 truncate">${escapeHtml(w.description || '')}</div>
+            </div>`;
+          }).join('');
+          progressHtml = `
+            <div class="mb-5">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-[#52525B] mb-2.5">Your Progress — Weakest Areas</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">${weakBars}</div>
+              <p class="text-[11px] text-[#71717A] mt-2">Focus here to gain the most marks next time. Percentile (within subject cohort) is shown on each paper below.</p>
+            </div>`;
+        }
+
+        wrap.innerHTML = progressHtml + papers.map(p => {
+          const t = (progress?.timeline || []).find(x => x.submission_id === p.submission_id);
+          const pctTxt = (t && t.percentile != null && t.cohort_size >= 10)
+            ? ` · higher than ${t.percentile}% of ${t.cohort_size} papers`
+            : '';
+          return `
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-[#FFFFFF] border border-[#E4E4E7] rounded-2xl px-5 py-4">
+            <div>
+              <div class="font-bold text-sm text-[#18181B]">${escapeHtml(p.subject || 'Paper')}${isNew(p) ? ' <span class="ml-1 px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-bold">NEW</span>' : ''}</div>
+              <div class="font-mono text-[11px] text-[#71717A]">${escapeHtml(p.submission_id)} · v${p.version} · approved ${escapeHtml((p.approved_at || '').replace('T', ' ').slice(0, 16))}${pctTxt}</div>
+            </div>
+            <div class="flex items-center gap-4">
+              <div class="text-right">
+                <div class="font-mono text-xs text-[#71717A]">Teacher ${fmtMarks(p.original_total)}</div>
+                <div class="font-mono text-sm font-bold text-emerald-700">Final ${fmtMarks(p.final_total)} / 50</div>
+              </div>
+              <button onclick="openStudentPaper('${escapeHtml(usn)}', ${p.evaluation_id}, '${p.submission_id}')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold active:scale-95 transition">View Paper</button>
+              <a href="/api/analytics/student/${encodeURIComponent(usn)}/marksheet.pdf" class="px-4 py-2 rounded-xl bg-[#F4F4F5] hover:bg-[#E4E4E7] border border-[#E4E4E7] text-[#18181B] text-xs font-semibold active:scale-95 transition">Marksheet PDF</a>
+            </div>
+          </div>`;
+        }).join('');
+        localStorage.setItem(`revalai-student-lastseen-${usn}`, new Date().toISOString());
+      } catch (e) {
+        wrap.innerHTML = '<p class="text-sm text-rose-600">Could not load your results. Check the USN and try again.</p>';
+      }
+    }
+
+    async function openStudentPaper(usn, evalId, submissionId) {
+      try {
+        const res = await fetch(`/api/analytics/student/${encodeURIComponent(usn)}/evaluations/${evalId}`);
+        if (!res.ok) throw new Error('not approved');
+        const report = await res.json();
+        currentSubmissionId = submissionId;
+        currentEvaluationId = evalId;
+        resultsReturnTo = 'student';
+        document.getElementById('studentSection').classList.add('hidden');
+        showResultsView(report);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (e) {
+        showToast('This result is not available yet.', 'error');
+      }
+    }
+
+    async function requestRecheck(qNo) {
+      const usn = currentResultsData && currentResultsData.usn;
+      if (!usn || !currentEvaluationId) { showToast('Could not submit re-check request.', 'error'); return; }
+      const reason = window.prompt(`Request a re-check for Question ${qNo} (optional note for your examiner):`);
+      if (reason === null) return;
+      try {
+        const res = await fetch(`/api/analytics/student/${encodeURIComponent(usn)}/flags`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ evaluation_id: currentEvaluationId, question_no: qNo, reason: reason || '' }),
+        });
+        if (res.ok) showToast(`Re-check requested for Q${qNo}. Your examiner will review it.`, 'success');
+        else showToast('Could not submit re-check request.', 'error');
+      } catch (e) {
+        showToast('Could not submit re-check request.', 'error');
+      }
+    }
+
+    document.getElementById('studentUsnInput')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') loadStudentPapers();
+    });
+
+    // =========================================================================
+    // Theme (dark mode), Keyboard Shortcuts, Command Palette, Splitter, Export
+    // =========================================================================
+    function applyTheme(preference) {
+      const dark = preference === 'dark' || (preference !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', dark);
+      const icon = document.getElementById('themeToggleIcon');
+      const label = document.getElementById('themeToggleLabel');
+      if (icon) icon.innerText = dark ? '☀️' : '🌙';
+      if (label) label.innerText = dark ? 'Light' : 'Dark';
+      return dark;
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const next = isDark ? 'light' : 'dark';
+      localStorage.setItem('revalai-theme', next);
+      applyTheme(next);
+    }
+
+    // Apply saved/OS theme immediately (script is at end of body; brief flash acceptable).
+    applyTheme(localStorage.getItem('revalai-theme') || 'auto');
+
+    // ===== Auth: CSRF-injecting fetch wrapper, login gate, OTP =====
+    (function installCsrfFetch() {
+      const origFetch = window.fetch.bind(window);
+      window.fetch = function (input, init) {
+        init = init || {};
+        const method = String(init.method || (input instanceof Request ? input.method : 'GET') || 'GET').toUpperCase();
+        if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
+          const m = document.cookie.match(/(?:^|;\s*)csrf=([^;]*)/);
+          const tok = m ? decodeURIComponent(m[1]) : null;
+          if (tok) {
+            const headers = new Headers(init.headers || (input instanceof Request ? input.headers : undefined));
+            if (!headers.has('X-CSRF-Token')) headers.set('X-CSRF-Token', tok);
+            init = { ...init, headers };
+          }
+        }
+        return origFetch(input, init);
+      };
+    })();
+
+    let currentUser = null;
+
+    async function initAuth() {
+      try {
+        const res = await fetch('/api/auth/me');
+        if (!res.ok) throw new Error('unauthenticated');
+        const data = await res.json();
+        onAuthenticated(data.user);
+      } catch (e) {
+        showLoginGate();
+      }
+    }
+
+    function showLoginGate() {
+      const g = document.getElementById('loginGate');
+      if (g) { g.classList.remove('hidden'); g.classList.add('flex'); }
+    }
+
+    function hideLoginGate() {
+      const g = document.getElementById('loginGate');
+      if (g) { g.classList.add('hidden'); g.classList.remove('flex'); }
+    }
+
+    function onAuthenticated(user) {
+      currentUser = user;
+      hideLoginGate();
+      const chip = document.getElementById('userChip');
+      if (chip) { chip.classList.remove('hidden'); chip.classList.add('flex'); }
+      const label = document.getElementById('userChipLabel');
+      if (label) label.innerText = user.email || user.usn || user.role;
+      const role = user.role === 'student' ? 'student' : 'teacher';
+      // Role toggle: students are locked to their dashboard; staff stay in the
+      // teacher workspace (no impersonating the student view from the toggle).
+      const toggleWrap = document.querySelector('[aria-label="Dashboard role"]');
+      if (toggleWrap) toggleWrap.style.display = user.role === 'student' ? 'none' : '';
+      const studentBtn = document.getElementById('roleStudentBtn');
+      if (studentBtn) studentBtn.style.display = user.role === 'student' ? '' : 'none';
+      setRole(role);
+      if (role === 'student') loadStudentPapers();
+    }
+
+    function setLoginTab(tab) {
+      const staffForm = document.getElementById('loginStaffForm');
+      const studentForm = document.getElementById('loginStudentForm');
+      const staffTab = document.getElementById('loginTabStaff');
+      const studentTab = document.getElementById('loginTabStudent');
+      const activeCls = 'flex-1 px-3 py-2 rounded-lg text-xs font-semibold bg-white text-zinc-900 transition cursor-pointer';
+      const idleCls = 'flex-1 px-3 py-2 rounded-lg text-xs font-semibold text-zinc-400 hover:text-zinc-100 transition cursor-pointer';
+      if (tab === 'student') {
+        staffForm.classList.add('hidden'); studentForm.classList.remove('hidden');
+        staffTab.className = idleCls; studentTab.className = activeCls;
+      } else {
+        studentForm.classList.add('hidden'); staffForm.classList.remove('hidden');
+        studentTab.className = idleCls; staffTab.className = activeCls;
+      }
+    }
+
+    function loginError(id, msg) {
+      const el = document.getElementById(id);
+      if (el) { el.innerText = msg; el.classList.remove('hidden'); }
+    }
+
+    async function doStaffLogin() {
+      const email = (document.getElementById('loginEmail').value || '').trim();
+      const password = document.getElementById('loginPassword').value || '';
+      document.getElementById('loginStaffError').classList.add('hidden');
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) { loginError('loginStaffError', data.detail || 'Invalid email or password.'); return; }
+        onAuthenticated(data.user);
+      } catch (e) {
+        loginError('loginStaffError', 'Could not reach the server. Please try again.');
+      }
+    }
+
+    async function requestOtp() {
+      const usn = (document.getElementById('otpUsn').value || '').trim().toUpperCase();
+      document.getElementById('loginStudentError').classList.add('hidden');
+      if (!usn) { loginError('loginStudentError', 'Enter your USN first.'); return; }
+      try {
+        const res = await fetch('/api/auth/student/request-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ usn }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) { loginError('loginStudentError', 'Could not send a code. Please try again.'); return; }
+        document.getElementById('otpCodeRow').classList.remove('hidden');
+        document.getElementById('otpRequestBtn').classList.add('hidden');
+        document.getElementById('otpVerifyBtn').classList.remove('hidden');
+        document.getElementById('otpCode').focus();
+        const via = data.channel === 'sms' ? `SMS to ${data.destination || 'your phone'}`
+          : data.channel === 'email' ? `email to ${data.destination || 'your institute email'}`
+          : 'your registered contact';
+        showToast(`Sign-in code sent via ${via} for ${usn}.`, 'success');
+      } catch (e) {
+        loginError('loginStudentError', 'Could not reach the server. Please try again.');
+      }
+    }
+
+    async function verifyOtp() {
+      const usn = (document.getElementById('otpUsn').value || '').trim().toUpperCase();
+      const code = (document.getElementById('otpCode').value || '').trim();
+      document.getElementById('loginStudentError').classList.add('hidden');
+      try {
+        const res = await fetch('/api/auth/student/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ usn, code }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) { loginError('loginStudentError', data.detail || 'Invalid or expired code.'); return; }
+        onAuthenticated(data.user);
+        // Pre-fill the student dashboard with this USN
+        const inp = document.getElementById('studentUsnInput');
+        if (inp) { inp.value = usn; loadStudentPapers(); }
+      } catch (e) {
+        loginError('loginStudentError', 'Could not reach the server. Please try again.');
+      }
+    }
+
+    async function doStudentPasswordLogin() {
+      const usn = (document.getElementById('otpUsn').value || '').trim().toUpperCase();
+      const password = document.getElementById('studentPassword').value || '';
+      document.getElementById('loginStudentError').classList.add('hidden');
+      if (!usn || !password) { loginError('loginStudentError', 'Enter your USN and password.'); return; }
+      try {
+        const res = await fetch('/api/auth/password-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier: usn, password }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) { loginError('loginStudentError', data.detail || 'Invalid USN or password.'); return; }
+        onAuthenticated(data.user);
+        const inp = document.getElementById('studentUsnInput');
+        if (inp) { inp.value = usn; loadStudentPapers(); }
+      } catch (e) {
+        loginError('loginStudentError', 'Could not reach the server. Please try again.');
+      }
+    }
+
+    function toggleOtpAlt() {
+      const alt = document.getElementById('otpAlt');
+      if (alt) alt.classList.toggle('hidden');
+    }
+
+    document.getElementById('studentPassword')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') doStudentPasswordLogin(); });
+
+    async function doLogout() {
+      try { await fetch('/api/auth/logout', { method: 'POST' }); } catch (e) { /* ignore */ }
+      currentUser = null;
+      window.location.reload();
+    }
+
+    // Enter key submits staff login / OTP verify from their inputs
+    document.getElementById('loginPassword')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') doStaffLogin(); });
+    document.getElementById('otpCode')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') verifyOtp(); });
+    document.getElementById('otpUsn')?.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !document.getElementById('otpCodeRow').classList.contains('hidden')) verifyOtp(); else if (e.key === 'Enter') requestOtp(); });
+
+    // Kick off auth check (shows login gate if unauthenticated)
+    initAuth();
+
+    // If the account changed in another tab (login/logout), reload this tab so
+    // it never renders one account's workspace under another's session.
+    window.addEventListener('focus', async () => {
+      if (!currentUser) return;
+      try {
+        const res = await fetch('/api/auth/me');
+        if (!res.ok) { window.location.reload(); return; }
+        const me = (await res.json()).user;
+        if (me && me.id !== currentUser.id) window.location.reload();
+      } catch (e) { /* transient network error; ignore */ }
+    });
+
+    const SHORTCUTS = [
+      ['⌘/Ctrl + K', 'Open command palette'],
+      ['?', 'Show this shortcuts help'],
+      ['J / ↓', 'Next question'],
+      ['K / ↑', 'Previous question'],
+      ['Enter', 'Accept verified mark (current question)'],
+      ['O', 'Focus override input (current question)'],
+      ['A', 'Accept all verified marks'],
+      ['T', 'Toggle Script Pages / Transcript'],
+      ['G', 'Toggle Cards / Grid view'],
+      ['L', 'Open Saved Papers & Analytics'],
+      ['Esc', 'Close dialog / go back'],
+    ];
+
+    function openShortcuts() {
+      const list = document.getElementById('shortcutsList');
+      if (list) {
+        list.innerHTML = SHORTCUTS.map(([k, d]) => `
+          <div class="flex items-center justify-between gap-3 py-1 border-b border-[#F4F4F5]">
+            <span>${escapeHtml(d)}</span>
+            <kbd class="px-2 py-0.5 rounded-md bg-[#F4F4F5] border border-[#E4E4E7] font-mono text-[11px] font-bold text-[#18181B] whitespace-nowrap">${escapeHtml(k)}</kbd>
+          </div>`).join('');
+      }
+      const m = document.getElementById('shortcutsModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeShortcuts() {
+      const m = document.getElementById('shortcutsModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    // ---- Command Palette ----
+    let paletteIndex = 0;
+    let paletteItems = [];
+
+    function paletteCommands() {
+      const cmds = [
+        { title: 'New Evaluation (upload a paper)', hint: 'Go to upload workspace', run: () => resetToUpload() },
+        { title: 'Saved Papers & Analytics', hint: 'Library + teacher analytics', run: () => showLibrary() },
+        { title: 'Student dashboard (view approved results)', hint: 'Switch to student role', run: () => setRole('student') },
+        { title: 'Teacher dashboard', hint: 'Switch to teacher role', run: () => setRole('teacher') },
+        { title: 'Toggle Cards / Grid view', hint: 'Questions x marks grid', run: () => setViewMode(currentViewMode === 'grid' ? 'cards' : 'grid') },
+        { title: 'Toggle dark mode', hint: 'Switch theme', run: () => toggleTheme() },
+        { title: 'Accept all verified marks', hint: 'Teacher only', run: () => acceptAllVerified() },
+        { title: 'Approve & publish current evaluation', hint: 'Teacher only', run: () => approveCurrentEvaluation() },
+        { title: 'Toggle evidence: Script Pages / Transcript', hint: 'Switch evidence tab', run: () => switchEvidenceTab(document.getElementById('panelPages').classList.contains('hidden') ? 'pages' : 'transcript') },
+        { title: 'Keyboard shortcuts help', hint: 'Press ?', run: () => openShortcuts() },
+        { title: 'Export current paper (CSV)', hint: 'Download questions CSV', run: () => exportCurrentPaperCsv() },
+        { title: 'Export saved papers (CSV)', hint: 'Download library CSV', run: () => exportPapersCsv() },
+      ];
+      // Add per-question jump commands
+      if (currentResultsData && currentResultsData.questions) {
+        currentResultsData.questions.forEach(q => {
+          cmds.push({ title: `Go to Question ${q.question_no}`, hint: `Suggested ${fmtMarks(q.suggested_marks)} / ${fmtMarks(q.max_marks)}`, run: () => scrollToQuestion(q.question_no) });
+        });
+      }
+      return cmds;
+    }
+
+    function openPalette() {
+      const modal = document.getElementById('commandPalette');
+      const input = document.getElementById('paletteInput');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+      input.value = '';
+      paletteIndex = 0;
+      renderPalette('');
+      setTimeout(() => input.focus(), 30);
+    }
+
+    function closePalette() {
+      const modal = document.getElementById('commandPalette');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
+    }
+
+    function renderPalette(query) {
+      const all = paletteCommands();
+      const q = (query || '').trim().toLowerCase();
+      paletteItems = q ? all.filter(c => (c.title + ' ' + c.hint).toLowerCase().includes(q)) : all;
+      if (paletteIndex >= paletteItems.length) paletteIndex = Math.max(0, paletteItems.length - 1);
+      const wrap = document.getElementById('paletteResults');
+      wrap.innerHTML = paletteItems.length ? paletteItems.map((c, i) => `
+        <button data-pal-index="${i}" class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs flex items-center justify-between gap-3 ${i === paletteIndex ? 'bg-[#18181B] text-white' : 'text-[#18181B] hover:bg-[#F4F4F5]'}">
+          <span class="font-semibold">${escapeHtml(c.title)}</span>
+          <span class="text-[11px] ${i === paletteIndex ? 'text-white/70' : 'text-[#71717A]'}">${escapeHtml(c.hint || '')}</span>
+        </button>`).join('') : '<p class="px-3.5 py-3 text-xs text-[#71717A]">No matching commands.</p>';
+      wrap.querySelectorAll('[data-pal-index]').forEach(btn => {
+        btn.addEventListener('click', () => runPaletteItem(parseInt(btn.dataset.palIndex, 10)));
+        btn.addEventListener('mouseenter', () => { paletteIndex = parseInt(btn.dataset.palIndex, 10); renderPalette(document.getElementById('paletteInput').value); });
+      });
+    }
+
+    function runPaletteItem(idx) {
+      const item = paletteItems[idx];
+      closePalette();
+      if (item) item.run();
+    }
+
+    document.getElementById('paletteInput')?.addEventListener('input', (e) => { paletteIndex = 0; renderPalette(e.target.value); });
+    document.getElementById('paletteInput')?.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); paletteIndex = Math.min(paletteItems.length - 1, paletteIndex + 1); renderPalette(e.target.value); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); paletteIndex = Math.max(0, paletteIndex - 1); renderPalette(e.target.value); }
+      else if (e.key === 'Enter') { e.preventDefault(); runPaletteItem(paletteIndex); }
+    });
+    document.getElementById('commandPalette')?.addEventListener('click', (e) => { if (e.target.id === 'commandPalette') closePalette(); });
+    document.getElementById('shortcutsModal')?.addEventListener('click', (e) => { if (e.target.id === 'shortcutsModal') closeShortcuts(); });
+
+    // ---- Resizable evidence splitter ----
+    (function initSplitter() {
+      const handle = document.getElementById('splitterHandle');
+      const pane = document.getElementById('evidencePane');
+      const workspace = document.getElementById('cardsWorkspace');
+      if (!handle || !pane || !workspace) return;
+      const saved = parseFloat(localStorage.getItem('revalai-evidence-width') || '');
+      if (!isNaN(saved) && saved >= 22 && saved <= 70) pane.style.width = saved + '%';
+      let dragging = false;
+      handle.addEventListener('mousedown', (e) => {
+        dragging = true;
+        e.preventDefault();
+        document.body.style.cursor = 'col-resize';
+        document.body.style.userSelect = 'none';
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!dragging) return;
+        const rect = workspace.getBoundingClientRect();
+        const pct = ((e.clientX - rect.left) / rect.width) * 100;
+        const clamped = Math.max(22, Math.min(70, pct));
+        pane.style.width = clamped + '%';
+      });
+      window.addEventListener('mouseup', () => {
+        if (!dragging) return;
+        dragging = false;
+        document.body.style.cursor = '';
+        document.body.style.userSelect = '';
+        const w = parseFloat(pane.style.width || '');
+        if (!isNaN(w)) localStorage.setItem('revalai-evidence-width', String(Math.round(w)));
+      });
+    })();
+
+    // ---- CSV export ----
+    function downloadCsv(filename, rows) {
+      const csv = rows.map(r => r.map(v => {
+        const s = String(v ?? '');
+        return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      }).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function exportPapersCsv() {
+      try {
+        const res = await fetch('/api/analytics/papers?limit=1000');
+        const data = await res.json();
+        const rows = [['Submission ID', 'Student', 'USN', 'Subject', 'Pages', 'Versions', 'Best Version', 'Teacher Total', 'AI Total', 'Final Total', 'Approval']];
+        (data.papers || []).forEach(p => {
+          const b = p.best || {};
+          rows.push([p.submission_id, p.student_name || '', p.usn || '', p.subject || '', p.page_count ?? '', p.evaluations_count ?? '', b.version ?? '', b.original_total ?? '', b.suggested_total ?? '', b.final_total ?? '', b.approval_status || '']);
+        });
+        downloadCsv('revalai_saved_papers.csv', rows);
+        showToast('Exported saved papers CSV.', 'success');
+      } catch (e) {
+        showToast('CSV export failed.', 'error');
+      }
+    }
+
+    function exportCurrentPaperCsv() {
+      if (!currentResultsData || !currentResultsData.questions) { showToast('No paper loaded to export.', 'error'); return; }
+      const d = currentResultsData;
+      const rows = [['Question', 'Max', 'Teacher', 'RevalAI Suggested', 'Final', 'Delta', 'Flag']];
+      d.questions.forEach(q => {
+        const final = (q.teacher_final_marks !== null && q.teacher_final_marks !== undefined) ? q.teacher_final_marks : q.suggested_marks;
+        const delta = (q.suggested_marks != null && q.original_marks != null) ? (q.suggested_marks - q.original_marks) : '';
+        rows.push([q.question_no, q.max_marks ?? '', q.original_marks ?? '', q.suggested_marks ?? '', final ?? '', delta, q.flag || q.evaluation_stage || '']);
+      });
+      downloadCsv(`revalai_${d.usn || currentSubmissionId || 'paper'}.csv`, rows);
+      showToast('Exported paper CSV.', 'success');
+    }
+
+    // ---- Global keyboard shortcuts ----
+    function currentQuestionIndex() {
+      if (!currentResultsData || !currentResultsData.questions) return -1;
+      const cards = currentResultsData.questions;
+      let bestIdx = 0; let bestDist = Infinity;
+      cards.forEach((q, i) => {
+        const el = document.getElementById(`card_q_${q.question_no}`);
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        const dist = Math.abs(r.top - 180);
+        if (r.bottom > 140 && dist < bestDist) { bestDist = dist; bestIdx = i; }
+      });
+      return bestIdx;
+    }
+
+    function jumpQuestion(delta) {
+      if (!currentResultsData || !currentResultsData.questions) return;
+      const qs = currentResultsData.questions;
+      const idx = Math.max(0, Math.min(qs.length - 1, currentQuestionIndex() + delta));
+      if (qs[idx]) scrollToQuestion(qs[idx].question_no);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) || '';
+      const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable);
+      // Command palette toggle works everywhere
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        const modal = document.getElementById('commandPalette');
+        if (modal.classList.contains('hidden')) openPalette(); else closePalette();
+        return;
+      }
+      if (e.key === 'Escape') {
+        closePalette(); closeShortcuts();
+        const lb = document.getElementById('lightboxModal');
+        if (lb && !lb.classList.contains('hidden')) closeFullscreenPreview();
+        return;
+      }
+      if (typing) return;
+      const inResults = !document.getElementById('resultsSection').classList.contains('hidden');
+      if (!inResults) {
+        if (e.key === '?') { e.preventDefault(); openShortcuts(); }
+        return;
+      }
+      const key = e.key.toLowerCase();
+      if (e.key === 'ArrowDown' || key === 'j') { e.preventDefault(); jumpQuestion(1); }
+      else if (e.key === 'ArrowUp' || key === 'k') { e.preventDefault(); jumpQuestion(-1); }
+      else if (e.key === 'Enter') {
+        const qs = currentResultsData.questions || [];
+        const q = qs[currentQuestionIndex()];
+        if (q && currentRole === 'teacher') { e.preventDefault(); acceptMarks(q.question_no, q.suggested_marks); }
+      } else if (key === 'o') {
+        const qs = currentResultsData.questions || [];
+        const q = qs[currentQuestionIndex()];
+        const input = q && document.getElementById(`override_${q.question_no}`);
+        if (input) { e.preventDefault(); input.focus(); input.select(); }
+      } else if (key === 'a') {
+        if (currentRole === 'teacher') acceptAllVerified();
+      } else if (key === 't') {
+        switchEvidenceTab(document.getElementById('panelPages').classList.contains('hidden') ? 'pages' : 'transcript');
+      } else if (key === 'g') {
+        setViewMode(currentViewMode === 'grid' ? 'cards' : 'grid');
+      } else if (key === 'l') {
+        if (currentRole === 'teacher') showLibrary();
+      } else if (e.key === '?') {
+        e.preventDefault(); openShortcuts();
+      }
+    });
   </script>
 </body>
 </html>

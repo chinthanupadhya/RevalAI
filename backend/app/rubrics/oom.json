@@ -134,7 +134,7 @@
           "weight": 1.5,
           "category": "state_machine_semantics",
           "required_keyword_groups": [
-            ["only once", "checked once", "evaluated once", "once when"]
+            ["only once", "checked once", "evaluated once", "once when", "checked only one", "single time", "one time"]
           ]
         },
         {
@@ -177,8 +177,8 @@
           "weight": 1.5,
           "category": "uml_semantics",
           "required_keyword_groups": [
-            ["many-to-many", "many to many", "m:n", "many to 1..*", "* to 1..*", "1..* to *", "aggregation"],
-            ["independent", "no cascade", "without author", "even if", "survive"]
+            ["many-to-many", "many to many", "m:n", "many to 1..*", "* to 1..*", "1..* to *", "aggregation", "normal association"],
+            ["independent", "no cascade", "without author", "even if", "survive", "separate class", "not a constituent", "does not depend"]
           ]
         },
         {

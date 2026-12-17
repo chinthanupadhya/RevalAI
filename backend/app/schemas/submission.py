@@ -39,6 +39,12 @@ class QuestionResult(BaseModel):
     reasoning: Optional[str] = None
     needs_review: Optional[bool] = False
     review_reasons: Optional[List[str]] = None
+    page_numbers: Optional[List[int]] = None
+    page_files: Optional[List[str]] = None
+    mapping_confidence: Optional[float] = None
+    mapping_evidence: Optional[str] = None
+    deductions_summary: Optional[str] = None
+    is_extra: Optional[bool] = None
 
     class Config:
         extra = "ignore"
@@ -54,6 +60,16 @@ class SubmissionResultReport(BaseModel):
     final_total: Optional[float] = None
     recheck_recommended_count: int
     questions: List[QuestionResult]
+    max_total_marks: Optional[float] = None
+    page_mapping_table: Optional[List[Dict[str, Any]]] = None
+    human_review_questions: Optional[List[Dict[str, Any]]] = None
+    validation_summary: Optional[Dict[str, Any]] = None
+    aam_strict_report: Optional[Dict[str, Any]] = None
+    dev_strict_report: Optional[Dict[str, Any]] = None
+    cost_summary: Optional[Dict[str, Any]] = None
+    # Set when graded marks collapse vs teacher marks (signature of grading
+    # against the wrong subject's rubric) so the UI can warn loudly.
+    subject_mismatch_suspected: bool = False
 
 # ------------------------------------------------------------------------------
 # API Request / Response Schemas (Section 8 of System Design Document)

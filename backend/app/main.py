@@ -18,7 +18,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from backend.app.routers import subjects, submissions
+from backend.app.routers import analytics, auth, subjects, submissions
 
 app = FastAPI(
     title="RevalAI API",
@@ -36,8 +36,27 @@ app.add_middleware(
 )
 
 # Register routers
+app.include_router(auth.router)
 app.include_router(subjects.router)
 app.include_router(submissions.router)
+app.include_router(analytics.router)
+
+
+@app.on_event("startup")
+def _init_persistence() -> None:
+    """Initialise the SQLite store and import any pre-existing file-based
+    results once, so saved papers/analytics work immediately. Failures here
+    must never prevent the API from booting."""
+    try:
+        from backend.app.db import init_db
+        from backend.app.services.auth_service import bootstrap_admin
+        from backend.app.services.repository import import_existing_storage
+
+        init_db()
+        bootstrap_admin()
+        import_existing_storage()
+    except Exception as _e:  # pragma: no cover - boot must never fail on persistence
+        print(f"[startup] persistence init skipped: {_e}")
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 if STATIC_DIR.exists():

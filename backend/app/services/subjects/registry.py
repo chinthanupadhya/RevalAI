@@ -13,6 +13,7 @@ from backend.app.services.synonyms import (
     apply_diagram_synonym_rules,
     apply_theory_synonym_rules,
     classify_coffee_scenarios_2d,
+    verify_uml_graph_against_rubric,
 )
 
 
@@ -165,9 +166,15 @@ class OOMSubjectAdapter(SubjectAdapter):
         final_frac: float,
         ev: str,
     ) -> Tuple[float, str, bool]:
+        graph_res = verify_uml_graph_against_rubric(pred_id, blind_data)
+        if graph_res is not None:
+            g_frac, g_ev, g_boost = graph_res
+            if g_frac > final_frac:
+                return g_frac, f"{ev} {g_ev}".strip(), g_boost
+            return final_frac, f"{ev} {g_ev}".strip(), False
         return_bus = bool(blind_data.get("return_paths_to_idle"))
         return apply_diagram_synonym_rules(
-            pred_id, obs_labels, final_frac, ev, return_bus_detected=return_bus
+            pred_id, obs_labels, final_frac, ev, return_bus_detected=return_bus, blind_data=blind_data
         )
 
 
@@ -269,9 +276,31 @@ class AAMSubjectAdapter(SubjectAdapter):
         return final_frac, ev, False
 
 
+class DEVSubjectAdapter(SubjectAdapter):
+    """Data Exploration and Visualization (23CS5PCDEV) subject plugin."""
+
+    subject_id = "dev"
+
+    DEV_TOPIC_RULES: List[Tuple[List[str], str, int]] = [
+        (["exploratory data analysis", "classical data analysis", "prior distribution", "model is introduced"], "1a", 10),
+        (["nominal", "ordinal", "interval", "ratio", "levels of measurement"], "1b", 10),
+        (["employee id", "performance rating", "educational qualification", "work hours"], "2a", 10),
+        (["df1", "df2", "inner join", "left outer", "right outer", "full outer", "pd.concat"], "2b", 10),
+        (["ffill", "bfill", "stack()", "unstack()", "forward fill", "backward fill"], "2c", 10),
+        (["pd.cut", "pd.qcut", "equal-width", "equal-frequency", "120, 122"], "3a", 10),
+        (["absenteeism", "study_hours", "isnull().sum()", "dropna"], "3b", 10),
+        (["duplicated()", "drop_duplicates", "bengaluru", "order_id", "98000"], "4a", 10),
+        (["medical researcher", "meteorologist", "e-commerce", "manufacturer", "spam filter"], "4b", 10),
+    ]
+
+    def get_topic_rules(self, rubric_data: Optional[Dict[str, Any]]) -> List[Tuple[List[str], str, int]]:
+        return list(self.DEV_TOPIC_RULES) + super().get_topic_rules(rubric_data)
+
+
 _ADAPTERS: Dict[str, SubjectAdapter] = {
     "oom": OOMSubjectAdapter(),
     "aam": AAMSubjectAdapter(),
+    "dev": DEVSubjectAdapter(),
 }
 
 

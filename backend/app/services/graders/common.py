@@ -18,7 +18,7 @@ from backend.app.services.llm_client import (
     BudgetExceededError,
     try_reserve_second_chance_crop,
 )
-from backend.app.services.synonyms import apply_diagram_synonym_rules
+from backend.app.services.synonyms import apply_diagram_synonym_rules, resolve_abbreviations_from_text
 
 
 _CONTRADICTION_RE = re.compile(
@@ -30,6 +30,60 @@ _CONTRADICTION_RE = re.compile(
 def round_half_mark(val: float) -> float:
     """Rounds marks to the nearest 0.5 increment (eliminates 0.38 / 1.88)."""
     return round(val * 2.0) / 2.0
+
+
+_GENERIC_QHEADER_RE = re.compile(
+    r"(?im)(?:^|\n)\s*\[(?:Q\.?\s*)?([1-6])\s*[\).:\-\s]*([a-d])\s*[\).:\]]"
+    r"|(?:^|\n)\s*(?:Q\.?\s*)?([1-6])\s*[\).:\-\s]*([a-d])\s*[\).:\]]"
+)
+
+
+def _qheader_regex(qno: str) -> Optional[re.Pattern]:
+    m = re.match(r"^(\d+)([a-d])$", str(qno or "").strip().lower())
+    if not m:
+        return None
+    num, sub = m.group(1), m.group(2)
+    return re.compile(
+        rf"(?im)(?:^|\n)\s*\[?\s*(?:Q\.?\s*)?{re.escape(num)}\s*[\).:\-\s]*{re.escape(sub)}\s*[\).:\]]"
+    )
+
+
+def trim_transcript_to_question(transcript: str, question_no: str) -> str:
+    """Deterministically trim a blind-read transcript to `question_no`'s segment.
+
+    Shared pages (e.g. 1a + 1b on one sheet) make per-question blind reads prone
+    to (a) leading bleed — a previous question's tail before this question's
+    header — and (b) trailing spillover — the next question's content after this
+    question's header. This splits the transcript at handwritten question-header
+    anchors (``1a)``, ``[1b]``, ``Q2a.`` ...) and keeps only ``[own header, next
+    main-question header)``. Conservative: if no own-header anchor is found the
+    transcript is returned unchanged (never destroys captured content).
+    """
+    if not transcript or not str(transcript).strip():
+        return transcript
+    target_re = _qheader_regex(question_no)
+    if target_re is None:
+        return transcript
+    m_target = target_re.search(transcript)
+    if not m_target:
+        return transcript
+    start = m_target.start()
+    if start > 0 and transcript[start] == "\n":
+        start += 1
+    end = len(transcript)
+    target_norm = str(question_no).strip().lower()
+    for m in _GENERIC_QHEADER_RE.finditer(transcript):
+        found = f"{m.group(1) or m.group(3)}{(m.group(2) or m.group(4) or '').lower()}"
+        if found == target_norm:
+            continue
+        if m.start() > start:
+            # Skip partial overlap with the target's own header match.
+            if m.start() < m_target.end():
+                continue
+            end = m.start()
+            break
+    segment = transcript[start:end].strip()
+    return segment or transcript
 
 
 def verify_item_evidence(
@@ -75,7 +129,13 @@ def build_image_blocks(
     image_paths: Optional[List[str]],
     detail: str = "high",
     max_images: int = 3,
+    max_side: int = 1024,
+    max_short: int = 768,
 ) -> List[Dict[str, Any]]:
+    import io
+    from PIL import Image
+    from backend.app.services.preprocessing import resize_to_2_tile_max
+
     blocks: List[Dict[str, Any]] = []
     if not image_paths:
         return blocks
@@ -83,9 +143,17 @@ def build_image_blocks(
     total = len(valid_paths)
     for idx, img_p in enumerate(valid_paths, start=1):
         try:
-            ext = Path(img_p).suffix.lower().lstrip(".")
-            mime = "image/jpeg" if ext in ("jpg", "jpeg") else f"image/{ext}"
-            b64 = encode_image_b64(img_p)
+            with Image.open(img_p) as im:
+                rgb = im.convert("RGB")
+                rgb = resize_to_2_tile_max(
+                    rgb,
+                    max_short=min(max_short, max_side) if max_side else max_short,
+                    max_long=max_side or 1024,
+                )
+                buf = io.BytesIO()
+                rgb.save(buf, format="JPEG", quality=88)
+                b64 = base64.b64encode(buf.getvalue()).decode("utf-8")
+                mime = "image/jpeg"
             if total > 1:
                 blocks.append({
                     "type": "text",
@@ -149,11 +217,18 @@ def build_blank_question_result(
     max_marks: float,
     original_marks: float,
     rubric_def: Dict[str, Any],
+    evaluation_stage: str = "blank_response_verified",
+    transcribed_answer: str = "No answer submitted (Blank response).",
+    justification: Optional[str] = None,
+    verification_status: str = "blank_verified",
 ) -> QuestionResult:
     predicates = rubric_def.get("predicates", [])
     benchmark = rubric_def.get("correct_model_answer")
     gap_threshold = 0.5 if max_marks <= 1.0 else (1.0 if max_marks <= 2.0 else MARK_GAP_THRESHOLD)
     flag_val = "recheck_recommended" if original_marks >= gap_threshold else "no_recheck_needed"
+    just_text = justification or (
+        f"Question {question_no} was not attempted in this answer script (Blank response). 0.0 marks awarded."
+    )
     return QuestionResult(
         question_no=question_no,
         subject=subject,
@@ -161,14 +236,14 @@ def build_blank_question_result(
         original_marks=original_marks,
         suggested_marks=0.0,
         flag=flag_val,
-        transcribed_answer="No answer submitted (Blank response).",
+        transcribed_answer=transcribed_answer,
         ocr_confidence=1.0,
         highlighted_matches=[],
         highlighted_gaps=[
             HighlightedGap(expected_concept=p.get("description", ""), status="missing_or_incorrect")
             for p in predicates
         ],
-        justification=f"Question {question_no} was not attempted in this answer script (Blank response). 0.0 marks awarded.",
+        justification=just_text,
         atomic_breakdown=[{
             "predicate_id": p["id"],
             "description": p["description"],
@@ -177,11 +252,12 @@ def build_blank_question_result(
             "score_fraction": 0.0,
             "passed": False,
             "confidence": 1.0,
-            "evidence_text": "Blank response / Unattempted.",
+            "evidence_text": "Not attempted / Unmapped.",
         } for p in predicates],
-        compiler_diagnostics={"syntax_valid": True, "domain": "oom_uml_cie", "summary": "No answer routed to this question."},
-        evaluation_stage="blank_response_verified",
-        discrepancy_score=0.0,
+        compiler_diagnostics={"syntax_valid": True, "domain": "general", "summary": "No answer mapped to this question."},
+        evaluation_stage=evaluation_stage,
+        verification_status=verification_status,
+        discrepancy_score=round(float(original_marks), 2),
         correct_model_answer=benchmark,
     )
 
@@ -308,6 +384,9 @@ def run_diagram_cascade(
             return build_blank_question_result(question_no, subject, max_marks, original_marks, rubric_def)
 
     obs_labels = [str(x) for x in blind_data.get("observed_labels", []) if x]
+    for abbr_resolved in resolve_abbreviations_from_text(blind_data):
+        if abbr_resolved not in obs_labels:
+            obs_labels.append(abbr_resolved)
     blind_json = json.dumps(blind_data, indent=2)
 
     prompt = prompt_template.format(
@@ -434,12 +513,15 @@ def run_diagram_cascade(
 
     reasoning = p2_data.get("reasoning") or p1_data.get("reasoning") or default_reasoning
     diagram_summary = str(blind_data.get("summary") or "").strip()
+    acc_txt = str(blind_data.get("accompanying_text") or "").strip()
     page_names = ", ".join(Path(p).name for p in imgs)
     transcript = (
         f"[{transcript_prefix} on {page_names}]\n{diagram_summary}"
         if diagram_summary
         else f"[{transcript_prefix} blind evaluation on {page_names}]"
     )
+    if acc_txt:
+        transcript = f"{transcript}\n\n[Accompanying Notes]\n{acc_txt}"
 
     return assemble_question_result(
         question_no=question_no,

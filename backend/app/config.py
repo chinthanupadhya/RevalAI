@@ -54,16 +54,54 @@ MODEL_PRICING_PER_1M = {
 MODEL_TIERS = {
     "frontsheet": os.environ.get("REVALAI_MODEL_FRONTSHEET", "gpt-4o"),
     "orientation": os.environ.get("REVALAI_MODEL_ORIENTATION", "gpt-4o-mini"),
-    "routing": os.environ.get("REVALAI_MODEL_ROUTING", "gpt-4o-mini"),
+    "routing": os.environ.get("REVALAI_MODEL_ROUTING", "gpt-4o"),
     "text_reader": os.environ.get("REVALAI_MODEL_TEXT_READER", "gpt-4o-mini"),
-    "diagram_reader": os.environ.get("REVALAI_MODEL_DIAGRAM_READER", "gpt-4o-mini"),
+    "diagram_reader": os.environ.get("REVALAI_MODEL_DIAGRAM_READER", "gpt-4o"),
     "judge": os.environ.get("REVALAI_MODEL_JUDGE", "gpt-4o-mini"),
-    "second_look": os.environ.get("REVALAI_MODEL_SECOND_LOOK", "gpt-4o-mini"),
+    "second_look": os.environ.get("REVALAI_MODEL_SECOND_LOOK", "gpt-4o"),
 }
 
-MAX_USD_PER_SCRIPT = float(os.environ.get("REVALAI_MAX_USD_PER_SCRIPT", "0.25"))
+MAX_USD_PER_SCRIPT = float(os.environ.get("REVALAI_MAX_USD_PER_SCRIPT", "0.15"))
+# A full OOM script legitimately needs front-sheet + routing + per-question blind
+# read/judge. A misconfigured tiny cap would abort mid-run and zero many questions,
+# so clamp the effective OOM cap to at least this floor unless the user explicitly
+# opts out (0 disables the floor).
+OOM_MIN_BUDGET_USD = float(os.environ.get("REVALAI_OOM_MIN_BUDGET_USD", "0.20"))
+SCRIPT_BUDGET_SOFT_CEILING_USD = float(os.environ.get("REVALAI_BUDGET_SOFT_CEILING_USD", "0.14"))
 MAX_USD_PER_RUN = float(os.environ.get("REVALAI_MAX_USD_PER_RUN", "2.00"))
 MAX_USD_PER_DAY = float(os.environ.get("REVALAI_MAX_USD_PER_DAY", "5.00"))
+# Cost cap ($0.20 per run / script) — enough headroom for a full paper on gpt-4o
+# readers (~$0.15 typical) so later questions are not zeroed mid-paper.
+AAM_MAX_USD_PER_SCRIPT = float(os.environ.get("REVALAI_AAM_MAX_USD_PER_SCRIPT", "0.20"))
+AAM_MAX_USD_PER_RUN = float(os.environ.get("REVALAI_AAM_MAX_USD_PER_RUN", "0.20"))
+# AAM performs many page-level checks.  Keep its default execution tier cheap;
+# deployments can opt into a different model per stage through these variables.
+AAM_MODEL_TIERS = {
+    "orientation": os.environ.get("REVALAI_AAM_MODEL_ORIENTATION", "gpt-4o"),
+    "routing": os.environ.get("REVALAI_AAM_MODEL_ROUTING", "gpt-4o"),
+    "reader": os.environ.get("REVALAI_AAM_MODEL_READER", "gpt-4o"),
+    "judge": os.environ.get("REVALAI_AAM_MODEL_JUDGE", "gpt-4o-mini"),
+}
+# Cost cap ($0.20 per script / $0.14 safety downgrade ceiling) — a full DEV paper
+# on gpt-4o readers costs ~$0.15, so $0.20 lets it finish without zeroing later Qs.
+DEV_MAX_USD_PER_SCRIPT = float(os.environ.get("REVALAI_DEV_MAX_USD_PER_SCRIPT", "0.20"))
+DEV_MAX_USD_PER_RUN = float(os.environ.get("REVALAI_DEV_MAX_USD_PER_RUN", "0.20"))
+DEV_MODEL_TIERS = {
+    "orientation": os.environ.get("REVALAI_DEV_MODEL_ORIENTATION", "gpt-4o-mini"),
+    "routing": os.environ.get("REVALAI_DEV_MODEL_ROUTING", "gpt-4o-mini"),
+    "reader": os.environ.get("REVALAI_DEV_MODEL_READER", "gpt-4o"),
+    "judge": os.environ.get("REVALAI_DEV_MODEL_JUDGE", "gpt-4o-mini"),
+}
+# DEV Stage 2 4-tile max resizing bounds on gpt-4o (85 + 170*4 = 765 tokens/page)
+DEV_MAX_IMAGE_SHORT_SIDE = int(os.environ.get("REVALAI_DEV_MAX_IMAGE_SHORT_SIDE", "1024"))
+DEV_MAX_IMAGE_LONG_SIDE = int(os.environ.get("REVALAI_DEV_MAX_IMAGE_LONG_SIDE", "1536"))
+GPT4O_HIGH_4TILE_TOKENS = 85 + 170 * 4  # 765
+GPT4O_LOW_TOKENS = 85
+# Strict 2-tile max resizing bounds (OpenAI detail='high' stays <= 2 tiles / 14,167 tokens on gpt-4o-mini)
+MAX_IMAGE_SHORT_SIDE = int(os.environ.get("REVALAI_MAX_IMAGE_SHORT_SIDE", "768"))
+MAX_IMAGE_LONG_SIDE = int(os.environ.get("REVALAI_MAX_IMAGE_LONG_SIDE", "1024"))
+GPT4O_MINI_HIGH_TILE_TOKENS = 14167
+GPT4O_MINI_LOW_TOKENS = 2833
 MAX_CALLS_PER_QUESTION = int(os.environ.get("REVALAI_MAX_CALLS_PER_QUESTION", "12"))
 MAX_RETRIES_PER_CALL = int(os.environ.get("REVALAI_MAX_RETRIES_PER_CALL", "2"))
 MAX_SECOND_LOOK_SHARE = float(os.environ.get("REVALAI_MAX_SECOND_LOOK_SHARE", "0.20"))

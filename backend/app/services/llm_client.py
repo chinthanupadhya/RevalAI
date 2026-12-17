@@ -12,6 +12,7 @@ Centralizes all OpenAI Vision/Text calls so every single call:
 import os
 import json
 import time
+import asyncio
 import hashlib
 import threading
 import contextvars
@@ -23,10 +24,15 @@ from backend.app.config import (
     RUNS_DIR,
     MODEL_PRICING_PER_1M,
     MAX_USD_PER_SCRIPT,
+    SCRIPT_BUDGET_SOFT_CEILING_USD,
     MAX_USD_PER_RUN,
     MAX_USD_PER_DAY,
     MAX_CALLS_PER_QUESTION,
     MAX_RETRIES_PER_CALL,
+    GPT4O_MINI_HIGH_TILE_TOKENS,
+    GPT4O_MINI_LOW_TOKENS,
+    GPT4O_HIGH_4TILE_TOKENS,
+    GPT4O_LOW_TOKENS,
 )
 
 
@@ -105,6 +111,7 @@ class RunMeter:
         self.usage_path = self.run_dir / "usage.jsonl"
 
         self.max_usd_per_script = max_usd_per_script
+        self.soft_ceiling_usd = min(float(max_usd_per_script), float(SCRIPT_BUDGET_SOFT_CEILING_USD))
         self.max_usd_per_run = max_usd_per_run
         self.max_usd_per_day = max_usd_per_day
         self.max_calls_per_question = max_calls_per_question
@@ -118,8 +125,61 @@ class RunMeter:
         self.run_usd = 0.0
         self.base_daily_usd = get_daily_spend_usd(runs_dir)
         self.script_usd: Dict[str, float] = {}
+        self.script_tokens: Dict[str, Dict[str, int]] = {}
+        self.downgraded_calls: Dict[str, int] = {}
         self.question_calls: Dict[Tuple[str, str], int] = {}
         self.second_chance_crops: Dict[str, int] = {}
+        # Reservations are made before an API request.  This prevents parallel
+        # graders from all seeing the same remaining budget and collectively
+        # overspending it.
+        self._reserved_usd = 0.0
+        self._reservations: Dict[str, Tuple[str, float]] = {}
+
+    def recommended_image_detail(
+        self,
+        script_id: Optional[str] = None,
+        is_diagram: bool = False,
+        num_images: int = 1,
+        model: str = "gpt-4o-mini",
+    ) -> str:
+        """
+        Enforces the $0.14 soft safety ceiling under $0.15:
+        If cumulative spend (+ reservations + estimated high-detail call) approaches or reaches
+        the soft ceiling (`$0.14`), non-diagram pages automatically downgrade from `'high'` to `'low'`
+        (~2,833 tokens/page on gpt-4o-mini instead of ~14,167 tokens/page).
+        """
+        eff_script = script_id or _ACTIVE_SCRIPT.get()
+        is_mini = "mini" in (model or "").lower() or "nano" in (model or "").lower()
+        # gpt-4o-mini: 14,167 tokens (2 tiles); gpt-4o: 85 + 170 * 4 = 765 tokens/page (up to 4 tiles @ 1024x1536)
+        high_toks = (num_images * GPT4O_MINI_HIGH_TILE_TOKENS) if is_mini else (num_images * GPT4O_HIGH_4TILE_TOKENS)
+        est_high_usd = compute_cost_usd(model, high_toks + 600, 750)
+        soft_cap = min(float(self.max_usd_per_script), float(self.soft_ceiling_usd))
+        with self._lock:
+            spent = self.script_usd.get(eff_script, 0.0) + self._reserved_usd
+            # If already near soft ceiling (e.g. >= $0.10 or would cross soft_cap) and page is non-diagram, downgrade
+            if not is_diagram and (spent + est_high_usd > soft_cap or spent >= soft_cap * 0.85):
+                self.downgraded_calls[eff_script] = self.downgraded_calls.get(eff_script, 0) + 1
+                return "low"
+            return "high"
+
+    def get_script_cost_summary(self, script_id: Optional[str] = None) -> Dict[str, Any]:
+        eff_script = script_id or _ACTIVE_SCRIPT.get()
+        with self._lock:
+            tok = dict(self.script_tokens.get(eff_script, {"prompt_tokens": 0, "completion_tokens": 0, "cached_tokens": 0}))
+            spent = round(float(self.script_usd.get(eff_script, 0.0)), 6)
+            downgrades = int(self.downgraded_calls.get(eff_script, 0))
+        return {
+            "script_id": eff_script,
+            "prompt_tokens": tok.get("prompt_tokens", 0),
+            "completion_tokens": tok.get("completion_tokens", 0),
+            "total_tokens": tok.get("prompt_tokens", 0) + tok.get("completion_tokens", 0),
+            "cached_tokens": tok.get("cached_tokens", 0),
+            "cost_usd": spent,
+            "soft_ceiling_usd": round(min(float(self.max_usd_per_script), float(self.soft_ceiling_usd)), 4),
+            "hard_cap_usd": round(float(self.max_usd_per_script), 4),
+            "downgraded_to_low_count": downgrades,
+            "within_cap": spent <= float(self.max_usd_per_script) + 1e-9,
+        }
 
     def reserve_second_chance_crop(self, script_id: str, max_crops: int) -> bool:
         with self._lock:
@@ -151,13 +211,52 @@ class RunMeter:
                         f"Max model calls ({self.max_calls_per_question}) reached for {script_id} Q{question}"
                     )
 
-    def record_call(self, record: Dict[str, Any]) -> None:
+    def reserve_estimated_call(self, script_id: str, question: str, estimate_usd: float) -> str:
+        """Record a conservative pre-request reservation (advisory only).
+
+        Reservations track in-flight estimated spend for observability, but they
+        NEVER abort a call. Aborting on a *projected* peak (actual spend +
+        concurrent reservations + this estimate) falsely kills papers whose
+        actual cost is well within cap — e.g. a $0.097 paper was aborted at a
+        $0.167 projected spike because parallel blind-read workers stacked their
+        reservations. The hard stop is `check_budget`, which enforces caps on
+        ACTUAL recorded spend before every API attempt; bounded overshoot from
+        in-flight calls is at most ~concurrency x per-call cost.
+        """
+        estimate = max(0.0, float(estimate_usd))
+        reservation_id = hashlib.sha256(
+            f"{self.run_id}:{script_id}:{question}:{time.time_ns()}".encode()
+        ).hexdigest()[:20]
+        with self._lock:
+            self._reserved_usd += estimate
+            self._reservations[reservation_id] = (script_id, estimate)
+        return reservation_id
+
+    def release_reservation(self, reservation_id: Optional[str]) -> None:
+        if not reservation_id:
+            return
+        with self._lock:
+            held = self._reservations.pop(reservation_id, None)
+            if held:
+                self._reserved_usd = max(0.0, self._reserved_usd - held[1])
+
+    def record_call(self, record: Dict[str, Any], reservation_id: Optional[str] = None) -> None:
         script_id = str(record["script"])
         question = str(record["question"])
         cost = float(record["cost_usd"])
+        in_t = int(record.get("input_tokens", 0) or 0)
+        out_t = int(record.get("output_tokens", 0) or 0)
+        ca_t = int(record.get("cached_tokens", 0) or 0)
         with self._lock:
+            held = self._reservations.pop(reservation_id, None) if reservation_id else None
+            if held:
+                self._reserved_usd = max(0.0, self._reserved_usd - held[1])
             self.run_usd += cost
             self.script_usd[script_id] = self.script_usd.get(script_id, 0.0) + cost
+            st = self.script_tokens.setdefault(script_id, {"prompt_tokens": 0, "completion_tokens": 0, "cached_tokens": 0})
+            st["prompt_tokens"] += in_t
+            st["completion_tokens"] += out_t
+            st["cached_tokens"] += ca_t
             if question and question != "-":
                 key = (script_id, question)
                 self.question_calls[key] = self.question_calls.get(key, 0) + 1
@@ -174,6 +273,10 @@ def set_active_meter(meter: Optional[RunMeter]) -> contextvars.Token:
 
 def reset_active_meter(token: contextvars.Token) -> None:
     _ACTIVE_CTX.reset(token)
+
+
+def get_active_meter() -> Optional[RunMeter]:
+    return _ACTIVE_CTX.get()
 
 
 def set_call_scope(script_id: Optional[str] = None, stage: Optional[str] = None, question: Optional[str] = None) -> Dict[str, contextvars.Token]:
@@ -220,6 +323,96 @@ def map_with_context(pool: Any, fn: Any, iterable: Any) -> List[Any]:
 def _payload_hash(model: str, messages: List[Dict[str, Any]], kwargs: Dict[str, Any]) -> str:
     raw = json.dumps({"model": model, "messages": messages, "kwargs": kwargs}, sort_keys=True)
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:24]
+
+
+def _openai_tile_count(w: float, h: float) -> int:
+    """OpenAI `detail='high'` tile count for an image of size (w, h).
+
+    Matches the documented algorithm: (1) downscale only so the longest side
+    fits within 2048 (never upscale), (2) downscale only so the shortest side
+    is at most 768 (never upscale small images/crops), (3) count 512x512 tiles.
+    """
+    import math
+    if max(w, h) > 2048:
+        scale = 2048.0 / max(w, h)
+        w, h = w * scale, h * scale
+    if min(w, h) > 768:
+        scale = 768.0 / min(w, h)
+        w, h = w * scale, h * scale
+    return max(1, math.ceil(w / 512.0)) * max(1, math.ceil(h / 512.0))
+
+
+def _estimate_image_tokens(model: str, url: str, detail: str) -> int:
+    """Token estimate for one image_url block.
+
+    Uses exact OpenAI tile math from the decoded pixel dimensions when the
+    payload is a decodable data:image URL; otherwise falls back to the
+    calibrated per-image constants (safe bounds for the pipeline's bounded
+    images). Never derives tokens from compressed JPEG byte size — gpt-4o and
+    `detail='low'` are priced by fixed tile math, not file bytes.
+    """
+    is_mini = "mini" in (model or "").lower() or "nano" in (model or "").lower()
+    if detail == "low":
+        return GPT4O_MINI_LOW_TOKENS if is_mini else GPT4O_LOW_TOKENS
+
+    fallback = GPT4O_MINI_HIGH_TILE_TOKENS if is_mini else GPT4O_HIGH_4TILE_TOKENS
+    try:
+        import base64
+        import io
+        if not str(url).startswith("data:image"):
+            return fallback
+        b64_part = str(url).split(",", 1)[1]
+        from PIL import Image
+        with Image.open(io.BytesIO(base64.b64decode(b64_part))) as im:
+            w, h = im.size
+        tiles = _openai_tile_count(w, h)
+        if is_mini:
+            # gpt-4o-mini applies the 33.33x patch multiplier to base + per-tile:
+            # 2,833 (base) + 5,667 per tile; GPT4O_MINI_HIGH_TILE_TOKENS == 14,167
+            # is the 2-tile (768x1024) value, so per-tile = (14,167-2,833)/2 = 5,667.
+            per_tile = (GPT4O_MINI_HIGH_TILE_TOKENS - GPT4O_MINI_LOW_TOKENS) // 2
+            return GPT4O_MINI_LOW_TOKENS + per_tile * tiles
+        return GPT4O_LOW_TOKENS + 170 * tiles
+    except Exception:
+        # Invalid/mock payload (e.g. "AA=="): use the calibrated constant bound.
+        return fallback
+
+
+def _conservative_call_reservation_usd(model: str, messages: List[Dict[str, Any]], kwargs: Dict[str, Any]) -> float:
+    """Reserve a safe pre-request upper bound calibrated to model and image detail.
+
+    OpenAI prices vision by tile math (85 + 170*tiles on gpt-4o high; 85 for low),
+    not by compressed JPEG byte size. This estimates exact tile counts from the
+    actual image dimensions when decodable, else falls back to calibrated
+    per-image constants. A large front-sheet crop (~1400x600) therefore costs
+    only ~595-1,445 tokens instead of a byte-derived $0.22 false abort.
+    """
+    low_tok = 0
+    high_tok = 0
+    text_chars = 0
+    for message in messages:
+        content = message.get("content", "") if isinstance(message, dict) else ""
+        if isinstance(content, str):
+            text_chars += len(content)
+        elif isinstance(content, list):
+            for item in content:
+                if not isinstance(item, dict):
+                    continue
+                if item.get("type") == "image_url":
+                    img_obj = item.get("image_url") or {}
+                    detail = str(img_obj.get("detail", "high") if isinstance(img_obj, dict) else "high").lower()
+                    url = str((img_obj if isinstance(img_obj, dict) else {}).get("url", "") or "")
+                    toks = _estimate_image_tokens(model, url, detail)
+                    if detail == "low":
+                        low_tok += toks
+                    else:
+                        high_tok += toks
+                elif item.get("type") == "text":
+                    text_chars += len(str(item.get("text", "")))
+    img_tokens = low_tok + high_tok
+    input_tokens = int(text_chars / 4.0) + img_tokens
+    output_tokens = int(kwargs.get("max_tokens", 1000) or 1000)
+    return round(compute_cost_usd(model, input_tokens, output_tokens) * 1.25, 6)
 
 
 def metered_chat_completion(
@@ -273,8 +466,15 @@ def metered_chat_completion(
             meter.record_call(rec)
             return _SimpleResponse(saved["content"], saved.get("usage", {}))
 
+    reservation_id = meter.reserve_estimated_call(
+        eff_script,
+        eff_q,
+        _conservative_call_reservation_usd(model, messages, kwargs),
+    )
+
     api_key = os.environ.get("OPENAI_API_KEY")
     if not api_key:
+        meter.release_reservation(reservation_id)
         raise ValueError("OPENAI_API_KEY not set and no replay fixture matched.")
 
     from openai import OpenAI
@@ -309,7 +509,8 @@ def metered_chat_completion(
                 "cost_usd": cost,
                 "attempt": attempt + 1,
                 "replay_hit": False,
-            })
+            }, reservation_id=reservation_id)
+            reservation_id = None
 
             record_root = meter.record_dir or (
                 Path(os.environ["REVALAI_RECORD_DIR"]) if os.environ.get("REVALAI_RECORD_DIR") else None
@@ -324,13 +525,21 @@ def metered_chat_completion(
 
             return resp
         except BudgetExceededError:
+            meter.release_reservation(reservation_id)
             raise
         except Exception as e:
             last_err = e
             if attempt + 1 < attempts:
                 time.sleep(0.5 * (2 ** attempt))
 
+    meter.release_reservation(reservation_id)
     raise last_err if last_err else RuntimeError("Unknown OpenAI completion error")
+
+
+async def async_metered_chat_completion(**kwargs: Any) -> Any:
+    """Async wrapper over metered_chat_completion preserving RunMeter/scope contextvars."""
+    ctx = contextvars.copy_context()
+    return await asyncio.to_thread(ctx.run, metered_chat_completion, **kwargs)
 
 
 class _SimpleMessage:
@@ -456,10 +665,10 @@ def summarize_usage_jsonl(usage_path: Path) -> Dict[str, Any]:
     return {"totals": totals, "by_script": by_script, "by_stage": by_stage, "by_question": by_question}
 
 
-def format_usage_summary(summary: Dict[str, Any]) -> str:
+def format_usage_summary(summary: Dict[str, Any], meter: Optional[RunMeter] = None) -> str:
     t = summary["totals"]
     lines = [
-        f"=== Usage Summary: {t['calls']} calls | in={t['input_tokens']} (cached={t['cached_tokens']}) | out={t['output_tokens']} | cost=${t['cost_usd']:.5f} ===",
+        f"=== Cost & Token Summary: {t['calls']} calls | prompt_tokens={t['input_tokens']} (cached={t['cached_tokens']}) | completion_tokens={t['output_tokens']} | total_cost=${t['cost_usd']:.5f} ===",
         "By Stage:",
     ]
     for st, b in sorted(summary["by_stage"].items()):
@@ -471,4 +680,31 @@ def format_usage_summary(summary: Dict[str, Any]) -> str:
         lines.append("By Script:")
         for sc, b in sorted(summary["by_script"].items()):
             lines.append(f"  {sc:<22} calls={b['calls']:>3} | in={b['input_tokens']:>6} | out={b['output_tokens']:>5} | ${b['cost_usd']:.5f}")
+    if meter is not None:
+        downgrades = sum(meter.downgraded_calls.values())
+        lines.append(f"Budget Guard: soft_ceiling=${meter.soft_ceiling_usd:.2f} | hard_cap=${meter.max_usd_per_script:.2f} | auto_downgrades_to_low={downgrades}")
     return "\n".join(lines)
+
+
+class TokenBudgetManager(RunMeter):
+    """
+    Single-script Token & Cost Guard enforcing a $0.14 soft downgrade ceiling
+    inside a hard $0.15 USD maximum cap ($0.15/1M prompt, $0.60/1M completion on gpt-4o-mini).
+    """
+
+    def __init__(
+        self,
+        run_id: str,
+        runs_dir: Path = RUNS_DIR,
+        hard_cap_usd: float = 0.15,
+        soft_ceiling_usd: float = 0.14,
+        **kwargs: Any,
+    ):
+        super().__init__(
+            run_id=run_id,
+            runs_dir=runs_dir,
+            max_usd_per_script=min(float(hard_cap_usd), float(kwargs.pop("max_usd_per_script", hard_cap_usd))),
+            **kwargs,
+        )
+        self.soft_ceiling_usd = min(float(self.max_usd_per_script), float(soft_ceiling_usd))
+

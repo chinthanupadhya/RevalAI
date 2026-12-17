@@ -235,8 +235,8 @@ def solve_marks_grid(
     )
     if grand_total is not None and 0.5 <= (float(grand_total) - reconciled_sub_sum) <= 10.0:
         gt_deficit = round(float(grand_total) - reconciled_sub_sum, 1)
-        # Check if Q2_total was missed/under-read while Q2 has empty 2d
-        if enforce_oom_layout and float(marks.get("2d", 0.0)) == 0.0 and float(marks.get("2c", 0.0)) == 0.0 and gt_deficit <= 10.0:
+        # Check if Q2_total was missed/under-read while Q2 has an empty 10M cell
+        if enforce_oom_layout and "2d" in active_parts and float(marks.get("2d", 0.0)) == 0.0 and float(marks.get("2c", 0.0)) == 0.0 and gt_deficit <= 10.0:
             q2_sum = float(marks["2a"]) + float(marks["2b"])
             q2_rt = float(marks.get(_row_total_key(marks, 2), 0.0))
             if q2_sum > 0 and (q2_rt in (q2_sum, q2_sum + gt_deficit) or q2_rt < q2_sum + gt_deficit):
@@ -244,7 +244,7 @@ def solve_marks_grid(
                 marks["2d"] = gt_deficit
                 marks[_row_total_key(marks, 2)] = round(q2_sum + gt_deficit, 1)
                 reconciled_sub_sum = round(float(grand_total), 1)
-        elif enforce_oom_layout and float(marks.get("4a", 0.0)) == 0.0 and float(marks.get("4b", 0.0)) > 0.0 and gt_deficit <= 10.0:
+        elif enforce_oom_layout and "4a" in active_parts and float(marks.get("4a", 0.0)) == 0.0 and float(marks.get("4b", 0.0)) > 0.0 and gt_deficit <= 10.0:
             notes.append(f"Recovered 4a=0.0 -> {gt_deficit} from grand_total={grand_total}")
             marks["4a"] = gt_deficit
             marks[_row_total_key(marks, 4)] = round(gt_deficit + float(marks["4b"]), 1)
@@ -260,7 +260,11 @@ def solve_marks_grid(
             other_rt_sum = sum(
                 float(marks.get(_row_total_key(marks, q), 0.0)) for q in range(1, 7) if q != q_num
             )
-            if grand_total is not None and abs((other_rt_sum + r_sum) - float(grand_total)) < 0.01:
+            if grand_total in (None, 0.0) and r_tot == 0.0 and r_sum > 0.0:
+                # Teacher left rightmost TOTAL cell & grand_total blank -> calculate row total cleanly
+                notes.append(f"Calculated blank {rt_key} = {r_sum}")
+                marks[rt_key] = r_sum
+            elif grand_total is not None and abs((other_rt_sum + r_sum) - float(grand_total)) < 0.01:
                 notes.append(f"Synced {rt_key}: {r_tot} -> {r_sum}")
                 marks[rt_key] = r_sum
             else:
@@ -273,7 +277,19 @@ def solve_marks_grid(
     )
     q_totals_sum = round(sum(float(marks.get(_row_total_key(marks, q), 0.0)) for q in range(1, 7)), 1)
 
-    if grand_total is not None and abs(float(grand_total) - reconciled_sub_sum) < 0.01:
+    if grand_total is not None and float(grand_total) > 0:
+        # The examiner's written "Total Mark Obtained" box (and TOTAL column) is
+        # GROUND TRUTH for the total. Sub-cell sums are only the breakdown; a
+        # mismatch (an "extra"/circled cell, or a misread sub-cell) must NOT drag
+        # the total away from the written value. (Fixes the 44 -> 38 downgrade.)
+        final_total = round(float(grand_total), 1)
+        if abs(final_total - reconciled_sub_sum) > 0.01:
+            notes.append(
+                f"Total anchored to written grand_total={final_total} (sub-cell sum={reconciled_sub_sum}); "
+                "breakdown may contain an extra/circled or misread cell"
+            )
+            needs_review = True
+    elif grand_total is not None and abs(float(grand_total) - reconciled_sub_sum) < 0.01:
         final_total = reconciled_sub_sum
     elif grand_total is not None and abs(float(grand_total) - q_totals_sum) < 0.01:
         final_total = q_totals_sum

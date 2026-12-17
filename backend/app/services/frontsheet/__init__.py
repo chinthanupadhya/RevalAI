@@ -35,6 +35,53 @@ class FrontSheetResult:
     solver_notes: List[str] = field(default_factory=list)
 
 
+def _parse_mark_value(val, default_none: bool = False):
+    """Parses numeric marks or handwritten expressions like '8+1', '8+1=9', '4 (arrow)', '9/10' -> float."""
+    if val is None or isinstance(val, bool):
+        return None if default_none else 0.0
+    if isinstance(val, (int, float)):
+        return float(val)
+    s = str(val).strip()
+    if not s or s.lower() in ("null", "none", "nan", "-", "--", "na", "n/a"):
+        return None if default_none else 0.0
+    if "=" in s:
+        rhs = s.split("=")[-1].strip()
+        parsed_rhs = _parse_mark_value(rhs, default_none=True)
+        if parsed_rhs is not None:
+            return parsed_rhs
+        s = s.split("=")[0].strip()
+    if "+" in s:
+        parts = [p.strip() for p in s.split("+")]
+        nums = []
+        ok = True
+        for p in parts:
+            if not p:
+                continue
+            m = re.match(r"^(\d+(?:\.\d+)?)", p)
+            if m:
+                nums.append(float(m.group(1)))
+            else:
+                ok = False
+                break
+        if ok and nums:
+            return round(sum(nums), 2)
+    slash_m = re.match(r"^(\d+(?:\.\d+)?)\s*/\s*(\d+(?:\.\d+)?)", s)
+    if slash_m:
+        num, den = float(slash_m.group(1)), float(slash_m.group(2))
+        if den > 0 and num <= den:
+            return num
+    lead_m = re.match(r"^(\d+(?:\.\d+)?)(?:\s*\([^)]*\)|[*✓✔↑↓]+|\s+.*)?$", s)
+    if lead_m:
+        try:
+            return float(lead_m.group(1))
+        except ValueError:
+            pass
+    try:
+        return float(s)
+    except (TypeError, ValueError):
+        return None if default_none else 0.0
+
+
 def parse_front_sheet(
     image_path: str,
     page_index: int = 0,
@@ -69,10 +116,7 @@ def parse_front_sheet(
     marks_table_raw = data.get("marks_table", {})
     raw_marks: Dict[str, float] = {}
     for qid, val in marks_table_raw.items():
-        try:
-            raw_marks[str(qid).strip()] = float(val)
-        except (TypeError, ValueError):
-            raw_marks[str(qid).strip()] = 0.0
+        raw_marks[str(qid).strip()] = _parse_mark_value(val)
 
     raw_gt = (
         marks_table_raw.get("grand_total")
@@ -81,10 +125,7 @@ def parse_front_sheet(
         or data.get("grand_total")
         or data.get("total_teacher_marks")
     )
-    try:
-        parsed_gt = float(raw_gt) if raw_gt is not None else None
-    except (TypeError, ValueError):
-        parsed_gt = None
+    parsed_gt = _parse_mark_value(raw_gt, default_none=True)
 
     solved_marks, final_total, needs_review, notes = solve_marks_grid(
         raw_marks, grand_total=parsed_gt, part_max_caps=part_max_caps
@@ -133,10 +174,61 @@ def detect_student_boundaries(
     return boundaries
 
 
+def re_solve_frontsheet_with_rubric(
+    frontsheet: FrontSheetResult,
+    rubric_data: Dict,
+) -> FrontSheetResult:
+    """
+    Pure-Python (0 API calls) re-solve of raw Layer 1 grid marks when the cover
+    sheet's stamped course_code resolves to a rubric with different max-mark caps
+    (e.g., DEV where 2a and 2b are 10M instead of 5M, and 2d does not exist).
+    """
+    import json
+    if not frontsheet.detected or not frontsheet.raw_extraction:
+        return frontsheet
+    try:
+        data = json.loads(frontsheet.raw_extraction)
+    except Exception:
+        return frontsheet
+    marks_table_raw = dict(data.get("marks_table") or {})
+    if isinstance(data.get("row_totals"), dict):
+        for k, v in data["row_totals"].items():
+            marks_table_raw.setdefault(k, v)
+    if not marks_table_raw:
+        return frontsheet
+    raw_marks: Dict[str, float] = {}
+    for qid, val in marks_table_raw.items():
+        raw_marks[str(qid).strip()] = _parse_mark_value(val)
+    raw_gt = (
+        marks_table_raw.get("grand_total")
+        or marks_table_raw.get("Grand_Total")
+        or marks_table_raw.get("total")
+        or data.get("grand_total")
+        or data.get("total_teacher_marks")
+    )
+    parsed_gt = _parse_mark_value(raw_gt, default_none=True)
+
+    caps = build_part_caps_from_rubric(rubric_data)
+    enforce_oom = True if not caps else ("2d" in caps)
+    solved_marks, final_total, needs_review, notes = solve_marks_grid(
+        raw_marks,
+        grand_total=parsed_gt,
+        enforce_oom_layout=enforce_oom,
+        part_max_caps=caps,
+    )
+    frontsheet.teacher_marks = solved_marks
+    frontsheet.total_teacher_marks = final_total
+    frontsheet.needs_manual_review = needs_review
+    frontsheet.solver_notes = notes
+    return frontsheet
+
+
 __all__ = [
     "FrontSheetResult",
     "parse_front_sheet",
+    "re_solve_frontsheet_with_rubric",
     "detect_student_boundaries",
     "extract_frontsheet_grid",
     "solve_marks_grid",
+    "build_part_caps_from_rubric",
 ]

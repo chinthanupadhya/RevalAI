@@ -96,8 +96,10 @@ def main():
             out = run_evaluation_pipeline(sid, run_id=args.run_id, meter=meter, force=args.force)
             print(f"[Run {args.run_id}] Completed {sid}: {out}")
         except BudgetExceededError as be:
-            print(f"[Run {args.run_id}] BUDGET STOPPED at {sid}: {be}")
-            break
+            # Skip only this script (genuine cap breach on an expensive paper) and
+            # keep evaluating the remaining sheets instead of aborting the batch.
+            print(f"[Run {args.run_id}] BUDGET STOPPED at {sid}: {be} (continuing with remaining scripts)")
+            continue
 
         # Archive result.json and transcript.txt into runs/<run_id>/<script_id>/
         arch_dir = run_dir / sid

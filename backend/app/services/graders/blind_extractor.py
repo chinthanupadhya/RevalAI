@@ -20,7 +20,7 @@ from typing import Dict, Any, List
 
 from backend.app.config import MODEL_TIERS
 from backend.app.services.llm_client import metered_chat_completion, submit_with_context, BudgetExceededError
-from backend.app.services.preprocessing import crop_diagram_regions
+from backend.app.services.preprocessing import crop_diagram_regions, auto_orient_diagram_crop
 from backend.app.services.graders.common import build_image_blocks, parse_json_safely
 
 
@@ -39,20 +39,24 @@ STRICT GROUNDING RULES:
 - Drop crossed-out/struck-through handwriting, or wrap it as `[struck] ... [/struck]` so it is excluded from grading.
 - Transcribe ALL remaining handwritten lines for Question {question_no} VERBATIM, including spelling/grammar quirks. NEVER replace student wording with textbook definitions or infer unstated concepts!
 - If the student drew any inline UML diagrams/boxes/arrows for Question {question_no}, describe ONLY what is physically drawn: exact box names, arrow labels, exact multiplicity characters (`1`, `*`, `0..*`, `1..*`), solid vs dashed lines (e.g. a dashed line dropping down to an association class box like `Works for`), hollow vs filled diamonds, qualifier square boxes attached to the edge of a class box (e.g. `[account_no]` on `Bank`), and `[bracket]` guards.
-- Output ONLY this plain-text format (NO JSON, NO markdown fences):
+- If a multi-part list (`a)` through `f)` or `i)` through `vi)`) is present, inspect the left margin right next to the green vertical rule VERY carefully so faint/small item labels like `a)` are never skipped, and also populate `LIST_ANSWERS` JSON.
+- Output ONLY this plain-text format (NO JSON code fences):
 FOUND: yes (or no if Q{question_no} does not appear anywhere on this page)
 VERBATIM_TEXT:
 <exact handwritten text written by the student for Q{question_no} on this page>
+LIST_ANSWERS:
+{{"a": "<value or empty>", "b": "...", "c": "...", "d": "...", "e": "...", "f": "..."}} (or "none" if no a..f list exists)
 DRAWN_DIAGRAMS:
 <concise factual description of ONLY the UML boxes, lines, dashed lines, diamonds, qualifier boxes, guards, and multiplicities physically drawn, or "none">"""
 
 
-_STATE_MACHINE_BLIND_PROMPT = """Inspect ONLY the handwritten STATE MACHINE diagram drawn for Question {question_no} ({topic}) on the attached page(s).
+_STATE_MACHINE_BLIND_PROMPT = """Inspect ONLY the handwritten STATE MACHINE diagram AND any accompanying explanatory notes/bullets written beneath or beside it for Question {question_no} ({topic}) on the attached page(s).
 (Ignore red teacher ink, margin bleed outside the dotted cut line, and other unrelated questions on the sheet.)
 
 STRICT GROUNDING RULES:
-- Read handwritten text inside ovals, along arrows, and near borders literally (labels may be natural-language phrases like "motion detected", "no motion till 30 sec", "battery <= 5", "calling", "conversation", "if out of time", "didn't pick up", "end", OR formal identifiers like `motionDetected`, `after(30 sec)`, `do/...`).
+- Read handwritten text inside ovals, along arrows, and near borders literally (labels may be natural-language phrases OR abbreviated tokens like `ToL` alongside explanatory text `"Effects are Turn onLight"` written below).
 - Read carefully near the bottom curve inside state ovals for small cursive `do/...` or `entry/...` annotations — ONLY list them in `do_and_entry_activities` if you can physically see `do` / `entry` text written inside an oval! Otherwise return `[]`.
+- Extract any explanatory legend, bullet list, or notes written below/beside the diagram into `accompanying_text` verbatim so abbreviations in the diagram can be resolved from the student's own notes!
 - NEVER copy camelCase textbook labels unless the student physically wrote them.
 - Completely EXCLUDE any crossed-out / struck-through states, arrows, or labels from `states`, `transitions`, and `observed_labels`.
 - Trace return arrows (including shared left/right border vertical lines returning to Idle) literally.
@@ -66,29 +70,39 @@ Return ONLY STRICT JSON:
   ],
   "do_and_entry_activities": ["<ONLY physically visible do/ or entry/ text inside ovals, else []>"],
   "effects_and_actions": ["<exact /action or effect phrases written on arrows>"],
+  "accompanying_text": "<verbatim explanatory bullets/legend written below or beside the diagram, else empty string>",
   "return_paths_to_idle": ["<transitions or border return lines leading back to Idle>"],
-  "observed_labels": ["<every distinct state/transition/action label literally seen>"],
-  "summary": "<2-sentence factual summary of what is drawn>"
+  "observed_labels": ["<every distinct state/transition/action/legend phrase literally seen>"],
+  "summary": "<2-sentence factual summary of what is drawn and explained>"
 }}"""
 
 
 _CLASS_DIAGRAM_BLIND_PROMPT = """Inspect ONLY the handwritten UML CLASS DIAGRAM drawn for Question {question_no} ({topic}) on the attached page(s).
-CRITICAL: Scan ALL FOUR QUADRANTS (top, middle, bottom-left, bottom-right) thoroughly! Never stop halfway — make sure you include smaller dashed-line association classes in the middle AND inheritance superclasses/subclasses (`User`, `Student`, `Professor`) at the bottom or left/right!
+CRITICAL: Scan ALL FOUR QUADRANTS (top, middle, bottom-left, bottom-right) thoroughly! Inspect BOTH horizontal and vertical connections carefully, especially line styles (`solid` vs `dashed`) and endpoint symbols (`filled_diamond`, `hollow_diamond`, `hollow_triangle`, `arrow`, `qualifier_box`).
 (Ignore red teacher ink and margin bleed outside the dotted cut line.)
 
 STRICT GROUNDING RULES:
-- Report ONLY class boxes, stereotypes `<<...>>`, key attributes/methods, line styles (`solid` vs `dashed`), diamond types (`none`, `hollow`, `filled`), inheritance arrowheads (`hollow_triangle` vs `arrow` vs `diamond`), and multiplicities PHYSICALLY DRAWN by the student.
+- Report ONLY class boxes (`nodes`), stereotypes `<<...>>`, attributes/methods, line styles (`solid` vs `dashed`), endpoint decorations (`none`, `filled_diamond`, `hollow_diamond`, `hollow_triangle`, `arrow`, `qualifier_box`), and multiplicities PHYSICALLY DRAWN by the student.
 - Read exact class names written inside every box — NEVER invent or substitute textbook names not written on the page.
 - Completely EXCLUDE any crossed-out / struck-through class boxes or relationships.
 
-Return ONLY STRICT JSON (keep entries compact so all boxes fit cleanly):
+Return ONLY STRICT JSON matching this exact schema:
 {{
   "found": true,
-  "classes": [
-    {{"name": "<exact box title>", "stereotypes": ["..."], "attrs_methods": ["..."]}}
+  "nodes": [
+    {{"id": "<short_id>", "label": "<exact box title>", "stereotype": "<abstract|null>", "attributes": ["..."], "methods": ["..."]}}
   ],
-  "relationships": [
-    "<from> --(<line_style>, diamond=<none|hollow|filled>, arrow=<none|hollow_triangle|arrow|diamond>, mult=<...>)--> <to> [label]"
+  "edges": [
+    {{
+      "source": "<source node label>",
+      "target": "<target node label>",
+      "line_style": "solid|dashed",
+      "source_decoration": "none|filled_diamond|hollow_diamond|hollow_triangle|arrow|qualifier_box",
+      "target_decoration": "none|filled_diamond|hollow_diamond|hollow_triangle|arrow|qualifier_box",
+      "source_mult": "<multiplicity near source or null>",
+      "target_mult": "<multiplicity near target or null>",
+      "label": "<edge label or null>"
+    }}
   ],
   "notes_or_constraints": ["<any {{...}} constraint notes drawn>"],
   "observed_labels": ["<every class name, stereotype, multiplicity, and relationship label literally drawn>"],
@@ -96,19 +110,74 @@ Return ONLY STRICT JSON (keep entries compact so all boxes fit cleanly):
 }}"""
 
 
+def _normalize_uml_diagram_json(data: Dict[str, Any]) -> Dict[str, Any]:
+    """Derives backward-compatible `classes`, `relationships`, and `observed_labels` from strict `nodes`/`edges`."""
+    nodes = data.get("nodes") or []
+    edges = data.get("edges") or []
+    if nodes and not data.get("classes"):
+        data["classes"] = [
+            {
+                "name": n.get("label") or n.get("id") or "",
+                "stereotypes": [n["stereotype"]] if n.get("stereotype") else [],
+                "attrs_methods": list(n.get("attributes") or []) + list(n.get("methods") or []),
+            }
+            for n in nodes
+            if isinstance(n, dict)
+        ]
+    if edges and not data.get("relationships"):
+        rels = []
+        for e in edges:
+            if not isinstance(e, dict):
+                continue
+            ls = e.get("line_style", "solid")
+            sd = e.get("source_decoration", "none")
+            td = e.get("target_decoration", "none")
+            diam = "filled" if "filled_diamond" in (sd, td) else ("hollow" if "hollow_diamond" in (sd, td) else "none")
+            arr = "hollow_triangle" if "hollow_triangle" in (sd, td) else ("arrow" if "arrow" in (sd, td) else "none")
+            mult = f"{e.get('source_mult') or ''}-{e.get('target_mult') or ''}".strip("-") or "none"
+            lbl = e.get("label") or ""
+            rels.append(f"{e.get('source')} --({ls}, diamond={diam}, arrow={arr}, mult={mult})--> {e.get('target')} [{lbl}]")
+        data["relationships"] = rels
+
+    obs = list(data.get("observed_labels") or [])
+    for n in nodes:
+        if isinstance(n, dict) and n.get("label") and n["label"] not in obs:
+            obs.append(str(n["label"]))
+    for e in edges:
+        if isinstance(e, dict):
+            for k in ("label", "source_mult", "target_mult"):
+                if e.get(k) and str(e[k]) not in obs:
+                    obs.append(str(e[k]))
+    if obs:
+        data["observed_labels"] = obs
+    return data
+
+
 def _parse_plain_hybrid(raw: str) -> Dict[str, Any]:
     text = (raw or "").strip()
     if not text:
-        return {"found": False, "verbatim_text": "", "diagram_notes": ""}
+        return {"found": False, "verbatim_text": "", "diagram_notes": "", "list_answers": {}}
     found = True
     low = text.lower()
     if low.startswith("found: no") or "\nfound: no" in low:
         found = False
     verbatim = ""
     diag_notes = ""
+    list_answers: Dict[str, str] = {}
     if "VERBATIM_TEXT:" in text:
         after_vt = text.split("VERBATIM_TEXT:", 1)[1]
-        if "DRAWN_DIAGRAMS:" in after_vt:
+        if "LIST_ANSWERS:" in after_vt:
+            vt_part, after_list = after_vt.split("LIST_ANSWERS:", 1)
+            verbatim = vt_part.strip()
+            if "DRAWN_DIAGRAMS:" in after_list:
+                list_part, dg_part = after_list.split("DRAWN_DIAGRAMS:", 1)
+                diag_notes = dg_part.strip()
+            else:
+                list_part = after_list
+            parsed_list = parse_json_safely(list_part.strip())
+            if isinstance(parsed_list, dict):
+                list_answers = {str(k).lower(): str(v) for k, v in parsed_list.items() if v}
+        elif "DRAWN_DIAGRAMS:" in after_vt:
             vt_part, dg_part = after_vt.split("DRAWN_DIAGRAMS:", 1)
             verbatim = vt_part.strip()
             diag_notes = dg_part.strip()
@@ -118,9 +187,9 @@ def _parse_plain_hybrid(raw: str) -> Dict[str, Any]:
         verbatim = text
     if diag_notes.lower() in ("none", "none.", "n/a", "-"):
         diag_notes = ""
-    if not verbatim and not diag_notes:
+    if not verbatim and not diag_notes and not list_answers:
         found = False
-    return {"found": found, "verbatim_text": verbatim, "diagram_notes": diag_notes}
+    return {"found": found, "verbatim_text": verbatim, "diagram_notes": diag_notes, "list_answers": list_answers}
 
 
 _GRAPH_FLOW_BLIND_PROMPT = """Inspect ONLY the handwritten FLOW NETWORK / GRAPH DIAGRAM and supporting steps written for Question {question_no} ({topic}) on the attached page(s).
@@ -170,7 +239,12 @@ Return ONLY STRICT JSON:
 
 def _extract_hybrid_single_page(question_no: str, topic: str, img_path: str) -> Dict[str, Any]:
     prompt = _HYBRID_BLIND_PROMPT.format(question_no=question_no, topic=topic)
-    img_blocks = build_image_blocks([img_path], detail="high", max_images=1)
+    hybrid_imgs = [img_path]
+    crop_dir = Path(img_path).parent / "diag_crops"
+    for c in crop_diagram_regions(img_path, crop_dir, max_crops=1):
+        if c != img_path and c not in hybrid_imgs:
+            hybrid_imgs.append(c)
+    img_blocks = build_image_blocks(hybrid_imgs, detail="high", max_images=2)
     try:
         resp = metered_chat_completion(
             model=MODEL_TIERS["text_reader"],
@@ -213,6 +287,7 @@ def extract_blind_evidence(
             per_page = [f.result() for f in futs]
         texts: List[str] = []
         diags: List[str] = []
+        merged_lists: Dict[str, str] = {}
         any_found = False
         for d in per_page:
             if d.get("found", False) or d.get("verbatim_text") or d.get("diagram_notes"):
@@ -223,13 +298,24 @@ def extract_blind_evidence(
             dn = str(d.get("diagram_notes") or "").strip()
             if dn:
                 diags.append(dn)
+            if isinstance(d.get("list_answers"), dict):
+                merged_lists.update(d["list_answers"])
         return {
             "found": any_found,
             "verbatim_text": "\n\n".join(texts),
             "diagram_notes": "\n".join(diags),
+            "list_answers": merged_lists,
         }
 
-    # Diagram / Graph / DP extraction: attach zoomed region crops too
+    # Diagram / Graph / DP extraction: auto-orient landscape/rotated UML diagrams first + attach zoomed crops
+    first_dir = Path(imgs[0]).parent / "diag_crops"
+    oriented_imgs: List[str] = []
+    for p in imgs[:3]:
+        if mode in ("uml_class_diagram", "state_machine"):
+            oriented_imgs.append(auto_orient_diagram_crop(p, out_dir=first_dir))
+        else:
+            oriented_imgs.append(p)
+
     if mode == "state_machine":
         prompt = _STATE_MACHINE_BLIND_PROMPT.format(question_no=question_no, topic=topic)
     elif mode == "graph_flow":
@@ -239,15 +325,14 @@ def extract_blind_evidence(
     else:
         prompt = _CLASS_DIAGRAM_BLIND_PROMPT.format(question_no=question_no, topic=topic)
 
-    diag_inputs = list(imgs[:2])
-    first_dir = Path(imgs[0]).parent / "diag_crops"
-    for p in imgs[:2]:
+    diag_inputs = list(oriented_imgs[:2])
+    for p in oriented_imgs[:2]:
         crops = crop_diagram_regions(p, first_dir, max_crops=2)
         for c in crops:
             if c != p and c not in diag_inputs:
                 diag_inputs.append(c)
 
-    img_blocks = build_image_blocks(diag_inputs, detail="high", max_images=4)
+    img_blocks = build_image_blocks(diag_inputs, detail="high", max_images=5)
     try:
         resp = metered_chat_completion(
             model=MODEL_TIERS["diagram_reader"],
@@ -263,6 +348,8 @@ def extract_blind_evidence(
         if data is not None:
             if "found" not in data:
                 data["found"] = True
+            if mode == "uml_class_diagram":
+                data = _normalize_uml_diagram_json(data)
             return data
         if raw.strip():
             return {"found": True, "observed_labels": [], "summary": raw.strip()[:800]}
@@ -276,13 +363,18 @@ def extract_blind_evidence(
 
 def format_hybrid_transcript(extracted: Dict[str, Any]) -> str:
     """
-    Formats blind hybrid extraction into a faithful student response string
-    containing both verbatim handwritten text (with `[struck]` dropped) AND drawn UML diagram facts.
+    Formats blind hybrid extraction into a faithful unified student response string
+    containing verbatim text (with `[struck]` dropped), structured `LIST_ANSWERS`,
+    AND drawn UML diagram facts.
     """
     txt = strip_struck_text(str(extracted.get("verbatim_text") or ""))
+    la = extracted.get("list_answers") or {}
     dg = str(extracted.get("diagram_notes") or "").strip()
-    if txt and dg:
-        return f"{txt}\n\n[Drawn UML Diagrams]\n{dg}"
+    parts: List[str] = []
+    if txt:
+        parts.append(txt)
+    if isinstance(la, dict) and la:
+        parts.append("[Structured List Answers]\n" + json.dumps(la))
     if dg:
-        return f"[Drawn UML Diagrams]\n{dg}"
-    return txt
+        parts.append(f"[Drawn UML Diagrams]\n{dg}")
+    return "\n\n".join(parts)

@@ -44,7 +44,7 @@ If truly absent, return {{"found": false}}.
 Return ONLY JSON: {{"found": true, "page_idx": 0, "bbox_norm": [100, 100, 400, 900], "quote": "..."}}"""
 
     try:
-        low_blocks = build_image_blocks(imgs, detail="low", max_images=3)
+        low_blocks = build_image_blocks(imgs, detail="high", max_images=3)
         loc_resp = metered_chat_completion(
             model=MODEL_TIERS["second_look"],
             messages=[{"role": "user", "content": [{"type": "text", "text": locate_prompt}] + low_blocks}],

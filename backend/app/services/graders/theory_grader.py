@@ -44,15 +44,23 @@ from backend.app.services.graders.common import (
 
 
 def _apply_semantic_caps(item: Dict[str, Any], frac: float) -> float:
-    """Caps score_fraction deterministically using semantic_match & missing_elements."""
+    """Caps score_fraction deterministically using semantic_match & missing_elements.
+
+    Semantic caps are a SOFT signal: they only discount an LLM judge score, never
+    promote or zero a partially-correct paraphrase. A judge-confirmed
+    ``semantic_match`` of ``full`` or ``partial`` is respected; only an explicit
+    ``wrong_or_missing`` resets to zero.
+    """
     sem = str(item.get("semantic_match", "")).strip().lower()
     missing = [str(x).strip() for x in item.get("missing_elements", []) if str(x).strip()]
     if sem == "wrong_or_missing":
         return 0.0
     if sem == "partial_superficial":
-        return min(frac, 0.25 if len(missing) >= 2 else 0.5)
+        # A correct-in-spirit but informally-worded answer deserves proportional
+        # credit (>=0.5); only drop further when multiple elements are truly absent.
+        return min(frac, 0.5 if len(missing) >= 2 else 0.75)
     if len(missing) >= 2:
-        return min(frac, 0.75)
+        return min(frac, 0.85)
     return frac
 
 
@@ -239,12 +247,38 @@ def grade_theory_question(
         kw_ratio, missing_kws = compute_keyword_coverage(pred, extracted_transcript)
         if sc_verified and kw_ratio > 0.0:
             final_frac = max(final_frac, min(0.75, kw_ratio))
-        if kw_ratio == 0.0:
-            final_frac = 0.0
-            ev = f"{ev} [Keyword Gate: 0% scheme keywords matched — missing: {', '.join(missing_kws)}]"
-        elif kw_ratio < 1.0:
-            final_frac = min(final_frac, kw_ratio)
-            ev = f"{ev} [Keyword Gate: {int(kw_ratio * 100)}% keywords matched — missing: {', '.join(missing_kws)}]"
+
+        # LLM-as-a-Judge semantic entailment check: when the judge confirmed semantic_match=='full'
+        # (and no missing benchmark elements), never hard-fail on literal missing substrings
+        sem_d1 = str(d1.get("semantic_match") or "").strip().lower()
+        sem_d2 = str(d2.get("semantic_match") or "").strip().lower()
+        no_missing_elems = not d1.get("missing_elements") and not d2.get("missing_elements")
+        sem_full = (sem_d1 == "full" or sem_d2 == "full") and no_missing_elems
+        sem_wrong = (sem_d1 == "wrong_or_missing" and sem_d2 in ("", "wrong_or_missing")) or (
+            sem_d1 == "wrong_or_missing" and sem_d2 == "wrong_or_missing"
+        )
+
+        # KEYWORD GATE IS A SOFT SIGNAL ONLY. The LLM judge's semantic judgment is
+        # the primary signal. Literal keyword absence may discount but must never
+        # hard-zero a paraphrase the judge validated as correct/full.
+        if kw_ratio < 1.0:
+            if sem_full:
+                ev = f"{ev} [Semantic Entailment Verified]"
+            elif sem_wrong:
+                final_frac = min(final_frac, 0.0) if kw_ratio == 0.0 else min(final_frac, max(0.25, kw_ratio))
+                ev = f"{ev} [Semantic/Keyword Check: off-topic — missing {', '.join(missing_kws)}]"
+            elif final_frac <= 0.15:
+                # Judge already gave ~zero; keep it low but still floor at a partial hint.
+                final_frac = min(final_frac, 0.15)
+                ev = f"{ev} [Keyword Check: {', '.join(missing_kws)}]"
+            elif kw_ratio == 0.0:
+                # Judge awarded credit but no literal scheme keywords matched:
+                # discount modestly, never zero a semantically-present answer.
+                final_frac = min(final_frac, max(0.5, final_frac * 0.85))
+                ev = f"{ev} [Semantic/Keyword Check: {', '.join(missing_kws)}]"
+            else:
+                final_frac = min(final_frac, max(kw_ratio, 0.5) if final_frac >= 0.7 else kw_ratio)
+                ev = f"{ev} [Partial Concept Match ({int(kw_ratio * 100)}%) — missing: {', '.join(missing_kws)}]"
 
         passed = final_frac >= 0.6
         final_frac, ev, boosted = adapter.run_theory_post_checks(
@@ -252,9 +286,9 @@ def grade_theory_question(
         )
         passed = final_frac >= 0.6
 
-        # Explicit partial rules (replaces stepped arbitrary decimals) + 0.5-mark rounding
+        # Explicit partial rules apply only to genuinely partial scores (<= 0.55)
         partial_rules = pred.get("partial") or []
-        if 0.0 < final_frac < 0.85 and partial_rules:
+        if 0.0 < final_frac <= 0.55 and partial_rules:
             earned = float(partial_rules[0].get("marks", round_half_mark(w * final_frac)))
         else:
             earned = round_half_mark(w * final_frac)

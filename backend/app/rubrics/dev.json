@@ -1,0 +1,439 @@
+{
+  "subject_id": "dev",
+  "subject_name": "Data Exploration and Visualization",
+  "subject_code": "23CS5PCDEV",
+  "exam_name": "CIE - II",
+  "domain_type": "data_exploration_pandas_stats",
+  "verification_strategy": "multimodal_dev_code_tables",
+  "total_marks": 50,
+  "fingerprint_hints": [
+    "skewness",
+    "right-skewed",
+    "left-skewed",
+    "aesthetic properties",
+    "transparency",
+    "univariate",
+    "bivariate",
+    "multivariate",
+    "energy drinks",
+    "causation",
+    "kurtosis",
+    "leptokurtic",
+    "mesokurtic",
+    "platykurtic",
+    "grouped bar chart",
+    "stacked bar chart",
+    "regional sales",
+    "crop yield",
+    "quintals per hectare",
+    "abrupt changes",
+    "seasonality",
+    "Distance_Travelled",
+    "Fuel_Consumed",
+    "Maintenance_Cost",
+    "toll plaza",
+    "interquartile range",
+    "aggregation_dict",
+    "pd.crosstab",
+    "pd.pivot_table",
+    "Employee_Category",
+    "Work_Mode",
+    "Working_Hours"
+  ],
+  "selection_rules": {
+    "partB_choice": {
+      "type": "best_k_of_n",
+      "k": 1,
+      "branches": [["2c"], ["2d"]]
+    },
+    "partC_choice": {
+      "type": "best_k_of_n",
+      "k": 1,
+      "branches": [["3a", "3b"], ["4a", "4b"]]
+    }
+  },
+  "or_groups": {
+    "partB_choice": [["2c"], ["2d"]],
+    "partC_choice": [["3a", "3b"], ["4a", "4b"]]
+  },
+  "questions": [
+    {
+      "question_no": "1a",
+      "part": "PART-A",
+      "max_marks": 5.0,
+      "type": "diagram",
+      "eval_mode": "diagram",
+      "topic": "Skewness, Types (Positive, Negative, Zero) with Examples & Outlier Indication",
+      "aliases": ["1a", "1)a", "1[a]", "skewness", "positive skew", "negative skew", "symmetrical distribution"],
+      "correct_model_answer": "Definition (1M): Skewness measures asymmetry in a data distribution (shape and spread). Types & Examples (2M): Positive/Right-skewed (longer right tail, Mean > Median > Mode; e.g. income with few very high earners), Negative/Left-skewed (longer left tail, Mean < Median < Mode; e.g. exam scores with few very low marks), Zero/Symmetrical (equal tails, Mean = Median = Mode; e.g. adult heights / normal distribution), with illustrative bell/skew curves. Importance & Outliers (2M): Identifies asymmetry, potential extreme values/outliers in longer tail, and guides statistical method choice (noting skewness alone does not prove outliers).",
+      "predicates": [
+        {
+          "id": "P_1a_definition",
+          "description": "Defines skewness as a statistical measure of asymmetry indicating shape and spread of a data distribution",
+          "weight": 1.0,
+          "category": "conceptual_definition"
+        },
+        {
+          "id": "P_1a_types_examples",
+          "description": "Explains Positive (right), Negative (left), and Zero (symmetrical) skewness with suitable examples and tail/mean-median-mode sketches",
+          "weight": 2.0,
+          "category": "types_and_examples"
+        },
+        {
+          "id": "P_1a_outliers_importance",
+          "description": "Explains how positive/negative tails indicate potential high/low outliers, guides statistical analysis, and notes skewness alone does not confirm outliers",
+          "weight": 2.0,
+          "category": "analysis"
+        }
+      ]
+    },
+    {
+      "question_no": "1b",
+      "part": "PART-A",
+      "max_marks": 5.0,
+      "type": "theory",
+      "eval_mode": "theory",
+      "topic": "Mapping Data Attributes to Any Five Aesthetic Properties with Examples",
+      "aliases": ["1b", "1)b", "1[b]", "aesthetic properties", "position", "colour", "opacity", "line width", "line type"],
+      "correct_model_answer": "Any five aesthetic properties with 1 suitable example each (5 * 1M = 5M): 1. Position (X/Y axes; e.g. marks vs number of students), 2. Colour (distinguish categories; e.g. product sales bars), 3. Size (element area/radius for magnitude; e.g. circle size for city population), 4. Shape (markers for categories; e.g. circles/squares/triangles in scatter plot), 5. Line Width (thickness for numerical magnitude/importance; e.g. traffic volume on road network), 6. Line Type (solid/dashed/dotted for series; e.g. actual vs predicted vs target sales), 7. Transparency/Opacity (alpha for overlapping points; e.g. dense scatter regions).",
+      "predicates": [
+        {
+          "id": "P_1b_aesthetic_1",
+          "description": "1st distinct aesthetic property (e.g. Position / Colour / Size / Shape / Line Width / Line Type / Transparency) accurately explained with suitable example",
+          "weight": 1.0,
+          "category": "aesthetic_mapping"
+        },
+        {
+          "id": "P_1b_aesthetic_2",
+          "description": "2nd distinct aesthetic property accurately explained with suitable visualization example",
+          "weight": 1.0,
+          "category": "aesthetic_mapping"
+        },
+        {
+          "id": "P_1b_aesthetic_3",
+          "description": "3rd distinct aesthetic property accurately explained with suitable visualization example",
+          "weight": 1.0,
+          "category": "aesthetic_mapping"
+        },
+        {
+          "id": "P_1b_aesthetic_4",
+          "description": "4th distinct aesthetic property accurately explained with suitable visualization example",
+          "weight": 1.0,
+          "category": "aesthetic_mapping"
+        },
+        {
+          "id": "P_1b_aesthetic_5",
+          "description": "5th distinct aesthetic property accurately explained with suitable visualization example",
+          "weight": 1.0,
+          "category": "aesthetic_mapping"
+        }
+      ]
+    },
+    {
+      "question_no": "2a",
+      "part": "PART-B",
+      "max_marks": 5.0,
+      "type": "table_analysis",
+      "eval_mode": "table_analysis",
+      "topic": "Identifying Univariate, Bivariate, and Multivariate Analysis for 5 Cases with Justification",
+      "aliases": ["2a", "2)a", "2[a]", "hospital analyzes", "advertising cost", "fuel consumption", "loan repayment", "across semesters"],
+      "correct_model_answer": "5 x 1M each: i) Univariate Analysis - examines number of patients admitted per month as a single variable. ii) Bivariate Analysis - studies relationship between two variables: advertising cost and sales. iii) Multivariate Analysis - examines multiple factors affecting fuel consumption simultaneously. iv) Bivariate Analysis - studies relationship between two variables: customer income and loan repayment. v) Univariate Analysis - analyzes a single variable (students' marks) tracked across semesters.",
+      "predicates": [
+        {
+          "id": "P_2a_i",
+          "description": "Scenario (i) Hospital monthly admissions: identifies Univariate Analysis + valid single-variable justification",
+          "weight": 1.0,
+          "category": "classification"
+        },
+        {
+          "id": "P_2a_ii",
+          "description": "Scenario (ii) Advertising cost vs sales: identifies Bivariate Analysis + valid two-variable relationship justification",
+          "weight": 1.0,
+          "category": "classification"
+        },
+        {
+          "id": "P_2a_iii",
+          "description": "Scenario (iii) Factors affecting fuel consumption: identifies Multivariate Analysis + valid multiple-factors justification",
+          "weight": 1.0,
+          "category": "classification"
+        },
+        {
+          "id": "P_2a_iv",
+          "description": "Scenario (iv) Customer income vs loan repayment: identifies Bivariate Analysis + valid two-variable relationship justification",
+          "weight": 1.0,
+          "category": "classification"
+        },
+        {
+          "id": "P_2a_v",
+          "description": "Scenario (v) Students' marks across semesters: identifies Univariate Analysis + valid single-variable tracking justification",
+          "weight": 1.0,
+          "category": "classification"
+        }
+      ]
+    },
+    {
+      "question_no": "2b",
+      "part": "PART-B",
+      "max_marks": 5.0,
+      "type": "theory",
+      "eval_mode": "theory",
+      "topic": "Correlation vs Causation & Confounding Factors (Fitness Centre Energy Drinks Scenario)",
+      "aliases": ["2b", "2)b", "2[b]", "fitness centre", "energy drinks", "cause-and-effect", "correlation"],
+      "correct_model_answer": "Explanation of scenario (1M): Positive observation between longer workouts and energy drink intake does not prove drinks cause longer exercise. Analysis of relationship (2M): Distinguish correlation (positive association) from causation (no proof drinks directly increase workout time), identify third/confounding variables (fitness goals, workout intensity, age, lifestyle, diet, training schedules). Justification (1M): Variables may be associated without direct causation; controlled experiments/further studies are needed. Conclusion (1M): Management should not assume causation or promote drinks based solely on correlation.",
+      "predicates": [
+        {
+          "id": "P_2b_scenario",
+          "description": "Explains the scenario clearly and notes observed association alone does not prove energy drinks cause longer exercise",
+          "weight": 1.0,
+          "category": "scenario_explanation"
+        },
+        {
+          "id": "P_2b_analysis",
+          "description": "Analyzes correlation vs causation and identifies plausible confounding/third variables (fitness goals, workout intensity, age, lifestyle, diet, schedule)",
+          "weight": 2.0,
+          "category": "causal_analysis"
+        },
+        {
+          "id": "P_2b_justification",
+          "description": "Justifies why association does not establish cause-and-effect and states controlled studies are needed",
+          "weight": 1.0,
+          "category": "justification"
+        },
+        {
+          "id": "P_2b_conclusion",
+          "description": "Concludes management should not infer causation or promote drinks solely from correlation while ignoring other factors",
+          "weight": 1.0,
+          "category": "conclusion"
+        }
+      ]
+    },
+    {
+      "question_no": "2c",
+      "part": "PART-B",
+      "max_marks": 10.0,
+      "type": "diagram",
+      "eval_mode": "diagram",
+      "topic": "Kurtosis Characteristics (Class A vs Class B) & Leptokurtic / Mesokurtic / Platykurtic Comparison",
+      "aliases": ["2c", "2)c", "2[c]", "kurtosis", "leptokurtic", "mesokurtic", "platykurtic", "class a", "class b"],
+      "correct_model_answer": "Part a (4M): Class A follows Leptokurtic distribution (2M: high/narrow peak around average + heavier tails showing few extreme high/low scores); Class B follows Platykurtic distribution (2M: flatter/broader peak over wider uniform range + lighter tails with fewer extremes). Part b (6M): Distinguishes Leptokurtic (tall/narrow peak, heavy tails, positive excess kurtosis), Mesokurtic (normal reference, moderate peak/tails, zero excess kurtosis), and Platykurtic (flat/broad peak, light tails, negative excess kurtosis) with examples (4M), plus overlaid bell-curve comparison diagram and comparison table/conclusion (2M).",
+      "predicates": [
+        {
+          "id": "P_2c_class_a",
+          "description": "Identifies Class A as Leptokurtic and justifies via tall/narrow peak near average and heavy tails with extreme scores",
+          "weight": 2.0,
+          "category": "scenario_analysis"
+        },
+        {
+          "id": "P_2c_class_b",
+          "description": "Identifies Class B as Platykurtic and justifies via flatter/broader uniform spread and lighter tails with fewer extremes",
+          "weight": 2.0,
+          "category": "scenario_analysis"
+        },
+        {
+          "id": "P_2c_types_distinction",
+          "description": "Distinguishes Leptokurtic, Mesokurtic (normal benchmark), and Platykurtic peak & tail characteristics with suitable examples",
+          "weight": 4.0,
+          "category": "conceptual_analysis"
+        },
+        {
+          "id": "P_2c_comparison_visual",
+          "description": "Provides overlaid curve comparison diagram and/or comparison table (Peak, Tails, Extreme values, Excess kurtosis: Positive/Zero/Negative) + conclusion",
+          "weight": 2.0,
+          "category": "diagram_and_table"
+        }
+      ]
+    },
+    {
+      "question_no": "2d",
+      "part": "PART-B",
+      "max_marks": 10.0,
+      "type": "table_analysis",
+      "eval_mode": "table_analysis",
+      "topic": "Retail Regional Sales: Grouped Bar Chart vs Stacked Bar Chart Analysis & Selection (Note: labeled 2c after OR in QP)",
+      "aliases": ["2d", "2)d", "2[d]", "grouped bar chart", "stacked bar chart", "electronics", "clothing", "furniture", "regional sales"],
+      "correct_model_answer": "Grouped Bar Chart Analysis (2M): Side-by-side bars per region; South highest Electronics, West highest Clothing & Furniture; effective for comparing individual product categories across regions. Stacked Bar Chart Analysis (2M): Stacked total per region; West highest total sales, East lowest total sales; effective for overall regional totals & category contributions. Comparison Table/Criteria (4M): Individual product comparison (Grouped Easy vs Stacked Difficult), Total regional sales (Grouped Less direct vs Stacked Easy), Category contribution (Easy/Easy), Overall comparison (Good/Good). Conclusion (2M): Grouped for comparing individual product category sales; Stacked for total regional performance & composition.",
+      "predicates": [
+        {
+          "id": "P_2d_grouped_analysis",
+          "description": "Analyzes Grouped Bar Chart: side-by-side category bars, identifies highest categories (South Electronics, West Clothing/Furniture), and purpose",
+          "weight": 2.0,
+          "category": "chart_analysis"
+        },
+        {
+          "id": "P_2d_stacked_analysis",
+          "description": "Analyzes Stacked Bar Chart: combined regional bars, identifies West highest total & East lowest total sales, and category contributions",
+          "weight": 2.0,
+          "category": "chart_analysis"
+        },
+        {
+          "id": "P_2d_comparison_table",
+          "description": "Compares Grouped vs Stacked Bar Charts on individual product comparison, total regional sales, category contribution, and ease of comparison",
+          "weight": 4.0,
+          "category": "comparison_table"
+        },
+        {
+          "id": "P_2d_conclusion",
+          "description": "Identifies Grouped Bar Chart as best for per-category comparison across regions and Stacked Bar Chart as best for total regional sales & composition",
+          "weight": 2.0,
+          "category": "conclusion"
+        }
+      ]
+    },
+    {
+      "question_no": "3a",
+      "part": "PART-C",
+      "max_marks": 10.0,
+      "type": "diagram",
+      "eval_mode": "diagram",
+      "topic": "Time Series Characteristics on Crop Yield Graph (Trend, Seasonality, Outliers, Abrupt Changes)",
+      "aliases": ["3a", "3)a", "3[a]", "crop yield", "quintals per hectare", "spring 2018", "abrupt changes", "seasonality"],
+      "correct_model_answer": "Identification in Crop Yield graph 2015-2020 (2M): Labels/identifies Trend, Seasonality, Outlier, and Abrupt Change on the crop yield (quintals/hectare) plot. 1. Trend (2M): Long-term upward movement rising from ~12 quintals/ha (2015) to ~30 quintals/ha (2020). 2. Seasonality (2M): Repeating periodic rises/falls across Spring and Autumn seasons each year. 3. Outliers (2M): Observation far outside general pattern (~36 quintals/ha spike around Spring 2018) with reason (favorable weather/practices). 4. Abrupt Changes (2M): Sudden short-period level jump (~36 in Spring 2018) followed by sharp drop back to ~20-27 quintals/ha.",
+      "predicates": [
+        {
+          "id": "P_3a_identification",
+          "description": "Correctly frames the Crop Yield (2015-2020, quintals/ha) time series and marks/identifies its visual characteristics in the graph",
+          "weight": 2.0,
+          "category": "graph_identification"
+        },
+        {
+          "id": "P_3a_trend",
+          "description": "Explains Trend (long-term direction) and identifies upward crop yield growth (~12 in 2015 to ~30 quintals/ha in 2020)",
+          "weight": 2.0,
+          "category": "time_series_feature"
+        },
+        {
+          "id": "P_3a_seasonality",
+          "description": "Explains Seasonality (regular repeating intervals) and justifies recurring seasonal Spring/Autumn fluctuations",
+          "weight": 2.0,
+          "category": "time_series_feature"
+        },
+        {
+          "id": "P_3a_outliers",
+          "description": "Explains Outliers and identifies the unusually high ~36 quintals/ha spike around Spring 2018 with plausible reason",
+          "weight": 2.0,
+          "category": "time_series_feature"
+        },
+        {
+          "id": "P_3a_abrupt_changes",
+          "description": "Explains Abrupt Changes (sudden shift over short period) and cites the rapid spike to ~36 and subsequent drop to ~20-27",
+          "weight": 2.0,
+          "category": "time_series_feature"
+        }
+      ]
+    },
+    {
+      "question_no": "3b",
+      "part": "PART-C",
+      "max_marks": 10.0,
+      "type": "code_and_output",
+      "eval_mode": "code_and_output",
+      "topic": "Transport Fleet Pandas Groupby, +15% Distance Transform & Correlation Analysis",
+      "aliases": ["3b", "3)b", "3[b]", "Distance_Travelled", "Fuel_Consumed", "Maintenance_Cost", "groupby", "0.9497"],
+      "correct_model_answer": "Program (6M) + Output & Interpretation (4M): Create 8-vehicle DataFrame -> df.groupby(['Type','Fuel'])[['Distance_Travelled','Fuel_Consumed','Maintenance_Cost']].mean() (2M code). Increase Distance_Travelled by 15% via transform/lambda x: x + x*0.15 or *1.15 (2M code). Correlation df['Distance_Travelled'].corr(df['Fuel_Consumed']) + positive/negative/no interpretation (2M code). Outputs (2M): Bus/Diesel mean=(295.0, 29.5, 3425.0), Car/Diesel=(195.0, 11.0, 1750.0), Car/Petrol=(135.0, 11.0, 1650.0); updated +15% distances (287.5..402.5); correlation ~0.9497. Interpretation & strategies (2M): strong positive correlation between distance and fuel; diesel buses consume most fuel/maintenance -> route optimization, preventive maintenance, fuel efficiency monitoring.",
+      "predicates": [
+        {
+          "id": "P_3b_code_dataset_groupby",
+          "description": "Creates the 8-vehicle DataFrame and writes valid df.groupby(['Type', 'Fuel']) average calculation code for Distance, Fuel, and Maintenance",
+          "weight": 2.0,
+          "category": "code"
+        },
+        {
+          "id": "P_3b_code_transform",
+          "description": "Writes valid pandas code increasing Distance_Travelled by 15% (transform/lambda x + 0.15*x or df['Distance_Travelled'] * 1.15)",
+          "weight": 2.0,
+          "category": "code"
+        },
+        {
+          "id": "P_3b_code_corr",
+          "description": "Computes correlation between updated Distance_Travelled and Fuel_Consumed (.corr(...)) and prints/interprets correlation sign",
+          "weight": 2.0,
+          "category": "code"
+        },
+        {
+          "id": "P_3b_output_values",
+          "description": "Reports accurate outputs: group averages (Bus/Diesel 295/29.5/3425, Car/Diesel 195/11/1750, Car/Petrol 135/11/1650), +15% distances, and correlation (~0.9497)",
+          "weight": 2.0,
+          "category": "numerical_output"
+        },
+        {
+          "id": "P_3b_interpretation_strategy",
+          "description": "Compares vehicle performance (Diesel Buses highest load/cost) and identifies suitable fuel and maintenance management strategies",
+          "weight": 2.0,
+          "category": "analysis"
+        }
+      ]
+    },
+    {
+      "question_no": "4a",
+      "part": "PART-C",
+      "max_marks": 10.0,
+      "type": "code_and_analysis",
+      "eval_mode": "code_and_analysis",
+      "topic": "Toll Plaza Statistics (Median, Q1, Q3, IQR, Range, Outliers) & Single Pandas agg() Operation",
+      "aliases": ["4a", "4)a", "4[a]", "toll plaza", "aggregation_dict", "df.agg", "248", "185.5"],
+      "correct_model_answer": "(i) Statistics & Outliers (5M): Sorted 15 values -> Median(Q2)=132, Q1(4th)=118, Q3(12th)=145, IQR=Q3-Q1=27, Range=248-108=140 (3M). Outlier fences: Lower = 118 - 1.5*27 = 77.5, Upper = 145 + 1.5*27 = 185.5; since 248 > 185.5, 248 is an outlier (2M). (ii) Pandas DataFrame + Single Aggregations (5M): Creates DataFrame with Day(1..15) and Vehicles, defines aggregation_dict={'Vehicles':['mean','median','min','max','std']} and calls df.agg(aggregation_dict) (3M). Outputs: mean=138.2, median=132.0, min=108, max=248, std~33.58; interprets that outlier 248 inflates mean & std while median 132 better represents typical traffic (2M).",
+      "predicates": [
+        {
+          "id": "P_4a_quartiles_iqr_range",
+          "description": "Sorts dataset and correctly computes Median=132, Q1=118, Q3=145, IQR=27, and Range=140",
+          "weight": 3.0,
+          "category": "numerical_calculation"
+        },
+        {
+          "id": "P_4a_outlier_detection",
+          "description": "Applies IQR fence rule (Lower=77.5, Upper=185.5) and identifies 248 as an outlier",
+          "weight": 2.0,
+          "category": "numerical_calculation"
+        },
+        {
+          "id": "P_4a_pandas_agg_code",
+          "description": "Creates Pandas DataFrame and single aggregation dictionary {'Vehicles': ['mean', 'median', 'min', 'max', 'std']} with df.agg(...)",
+          "weight": 3.0,
+          "category": "code"
+        },
+        {
+          "id": "P_4a_output_interpretation",
+          "description": "Reports computed metrics (mean=138.2, median=132, min=108, max=248, std~33.58) and explains outlier 248 inflates mean/std vs robust median",
+          "weight": 2.0,
+          "category": "analysis"
+        }
+      ]
+    },
+    {
+      "question_no": "4b",
+      "part": "PART-C",
+      "max_marks": 10.0,
+      "type": "code_and_output",
+      "eval_mode": "code_and_output",
+      "topic": "Pandas Cross-Tabulation (pd.crosstab) vs Pivot Table (pd.pivot_table) on Employee Work Mode",
+      "aliases": ["4b", "4)b", "4[b]", "pd.crosstab", "pd.pivot_table", "Employee_Category", "Work_Mode", "Working_Hours"],
+      "correct_model_answer": "DataFrame creation + pd.crosstab(df['Employee_Category'], df['Work_Mode']) + Output (Contract: Office=1, Remote=3; Permanent: Office=2, Remote=2) (3M). Pivot Table pd.pivot_table(df, values='Working_Hours', index='Employee_Category', columns='Work_Mode', aggfunc='mean') + Output (Contract: Office=6.0, Remote=8.0; Permanent: Office=6.0, Remote=8.5) (3M). Differences between Cross-Tabulation and Pivot Table: frequency counts vs numerical aggregation, categorical relationships vs numeric summarization, crosstab() vs pivot_table() (3M). Conclusion (1M).",
+      "predicates": [
+        {
+          "id": "P_4b_crosstab",
+          "description": "Creates DataFrame, applies pd.crosstab(Employee_Category, Work_Mode), and shows correct frequency output (Contract 1/3, Permanent 2/2)",
+          "weight": 3.0,
+          "category": "code_and_table"
+        },
+        {
+          "id": "P_4b_pivot_table",
+          "description": "Applies pd.pivot_table on Working_Hours (aggfunc='mean') and shows correct mean outputs (Contract 6.0/8.0, Permanent 6.0/8.5)",
+          "weight": 3.0,
+          "category": "code_and_table"
+        },
+        {
+          "id": "P_4b_differences",
+          "description": "Compares Cross-Tabulation vs Pivot Table (categorical frequency counts vs numerical mean/sum aggregation, pd.crosstab vs pd.pivot_table, use cases)",
+          "weight": 3.0,
+          "category": "comparison"
+        },
+        {
+          "id": "P_4b_conclusion",
+          "description": "Provides clear conclusion summarizing how both techniques complement categorical frequency vs numerical summary analysis",
+          "weight": 1.0,
+          "category": "conclusion"
+        }
+      ]
+    }
+  ]
+}

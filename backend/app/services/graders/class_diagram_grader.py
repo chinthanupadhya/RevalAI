@@ -26,8 +26,9 @@ RUBRIC PREDICATES (Total Marks: {max_marks}):
 {predicates_json}
 
 STRICT GRADING RULES:
-1. Grade STRICTLY from the BLIND EXTRACTED DIAGRAM above (covering all four quadrants, dashed association classes, and inheritance subclasses `User`, `Student`, `Professor`, `Assigned`) — while NEVER inventing `Enrollment` / `SectionTeaching` if they are absent from the blind extract!
-2. Deduct proportionally when UML syntax is wrong or missing:
+1. Grade STRICTLY from the BLIND EXTRACTED DIAGRAM (`nodes`, `edges`, `classes`, `relationships`) covering all four quadrants — NEVER invent `Enrollment` / `SectionTeaching` if absent from the blind extract!
+2. Treat entity names as singularized/lemmatized (`Users` == `User`, `Courses` == `Course`, `Sections` == `Section`, `Students` == `Student`, `Professors` == `Professor`, `Enroll` == `Enrollment`, `Assigned` == `SectionTeaching`) and treat edge direction (`source -> target` vs `target -> source`) symmetrically when checking `hollow_triangle` inheritance, `filled_diamond` composition, and `dashed` association class links!
+3. Deduct proportionally only when UML syntax is genuinely wrong or missing:
    - Missing `Enrollment` / `SectionTeaching` association classes with dashed lines (`line_style: "dashed"`) -> low/0 score on `P_4b_assoc_classes` (0.0 if neither association class exists; 0.25–0.4 if role/date attributes were only placed inside `User`/`Student`/`Teacher` instead).
    - Wrong arrowheads (`arrowhead: "diamond"` instead of `"hollow_triangle"` for Student/Professor -> User, or missing `<<abstract>>`) -> deduct (`score_fraction <= 0.6`).
    - Hollow diamond instead of filled diamond on Department-Course / Course-Section -> deduct (`score_fraction <= 0.75`).

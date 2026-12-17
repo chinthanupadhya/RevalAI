@@ -29,9 +29,10 @@ RUBRIC PREDICATES (Total Marks: {max_marks}):
 STRICT GRADING RULES:
 1. Grade STRICTLY from the BLIND EXTRACTED DIAGRAM above. NEVER invent or award credit for textbook identifiers (`do/monitorMotion`, `do/streamVideo`, `turnOnLight`) unless they are explicitly present in the blind extract!
 2. If NO `do/` or `entry/` activities are written inside state ovals on the page (check near the bottom curve inside ovals carefully), `P_2b_do_activities` MUST get `score_fraction: 0.0`.
-3. Accept natural-language equivalents on transitions/states fairly:
+3. Accept natural-language equivalents AND fuse diagram abbreviations with the student's `accompanying_text` in the blind extract above:
+   - If the diagram uses an acronym/shorthand (e.g., `ToL`) and `accompanying_text` explains `Effects are Turn onLight` / `turnOffSpotlight`, resolve `ToL` = `turnOnLight` and award full credit!
    - Telephone Line (`4a`): `"Calling"` ≈ `Connecting/Ringing/Routing`; `"Conversation"` ≈ `Connected`; `"if out of time"` / `"don't picked"` ≈ `time-out`; `"picked the call"` ≈ `answers`; `"end"` ≈ `hangs up`. Note: `Busy tone` / `Fast busy tone` appear only in the textbook figure, NOT in the question text — do not fail exception return paths if the student returned time-out / invalid / unpicked / conversation back to `Idle`!
-   - Security Camera (`2b`): `"motion detected"` = `motionDetected`; `"no motion till 30 sec"` = `after(30 sec)`; `"battery <= 5"` = `when(battery < 5%)`; `"start recording"` / `"spotlight off"` = partial/full transition effects.
+   - Security Camera (`2b`): `"motion detected"` = `motionDetected`; `"no motion till 30 sec"` / `"after (30 sec)"` = `after(30 sec)`; `"battery <= 5"` = `when(battery < 5%)`; `"start recording"` / `"spotlight off"` = partial/full transition effects.
 
 Return ONLY STRICT JSON:
 {{
